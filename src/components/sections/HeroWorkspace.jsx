@@ -1,367 +1,513 @@
-import { useRef, useEffect, useState, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from "framer-motion";
-import TechIcon from "../ui/TechIcon";
 
-// Project data for terminal
-const projects = [
-  {
-    name: "KidTales AI",
-    status: "Deploying...",
-    desc: "AWS Serverless Storytelling Platform",
-    color: "text-blue-400",
-  },
-  {
-    name: "EcoTrack",
-    status: "Production Ready",
-    desc: "Civic Issue Reporting & Resolution System",
-    color: "text-green-500",
-  },
-  {
-    name: "BookStore",
-    status: "Live",
-    desc: "Full-Stack MERN Application",
-    color: "text-accent",
-  },
+// --- Realistic Deployment Steps for Terminal ---
+const terminalLogs = [
+  { text: "> npm run build", type: "cmd" },
+  { text: "Creating production build...", type: "info" },
+  { text: "✓ Compiled successfully (1.4s)", type: "success" },
+  { text: "> serverless deploy --stage prod", type: "cmd" },
+  { text: "Deploying KidTales AI to AWS Cloud...", type: "info" },
+  { text: "✓ Uploading serverless assets (100%)", type: "info" },
+  { text: "✓ CloudFormation stack update complete", type: "success" },
+  { text: "✓ KidTales AI is Live", type: "header" },
+  { text: "AWS Serverless Storytelling Platform", type: "desc" },
+  { text: "Status: Live / Active", type: "status" },
+  { text: "URL: https://kidtales.ai", type: "url" }
 ];
 
-// Orbit ring definitions
-const orbitRings = [
+// --- Tech Orbit Configurations ---
+const orbits = [
+  // Small Ellipse
   {
-    radius: 90,          // inner ring
-    speed: 0.6,          // degrees per frame (60fps → ~10 sec/rev clockwise)
-    direction: 1,        // 1 = clockwise, -1 = counter‑clockwise
-    items: [
-      { name: "React", icon: "react", tooltip: "Frontend Library" },
-      { name: "Node.js", icon: "nodejs", tooltip: "JavaScript Runtime" },
-    ],
+    name: "React",
+    url: "https://icon.icepanel.io/Technology/svg/React.svg",
+    tooltip: "Frontend Library",
+    rx: 130, ry: 65,
+    size: 44,
+    opacity: 0.65,
+    zIndex: 25, // In front
+    duration: 24,
+    startAngle: 0,
+    direction: 1, // Clockwise
+    blur: false
   },
   {
-    radius: 140,         // medium ring
-    speed: 0.4,
-    direction: -1,       // counter‑clockwise
-    items: [
-      { name: "MongoDB", icon: "mongodb", tooltip: "NoSQL Database" },
-      { name: "Express", icon: "express", tooltip: "Web Framework" },
-      { name: "Git", icon: "git", tooltip: "Version Control" },
-    ],
-  },
-  {
-    radius: 190,         // outer ring
-    speed: 0.25,
+    name: "MongoDB",
+    url: "https://icon.icepanel.io/Technology/svg/MongoDB.svg",
+    tooltip: "NoSQL Database",
+    rx: 130, ry: 65,
+    size: 42,
+    opacity: 0.45,
+    zIndex: 7, // Behind
+    duration: 24,
+    startAngle: Math.PI,
     direction: 1,
-    items: [
-      { name: "AWS", icon: "aws", tooltip: "Cloud Platform" },
-      { name: "Lambda", icon: "lambda", tooltip: "Serverless Compute" },
-      { name: "Docker", icon: "docker", tooltip: "Containerization" },
-      { name: "JavaScript", icon: "javascript", tooltip: "Language" },
-    ],
+    blur: true
   },
+  // Medium Ellipse
+  {
+    name: "Node.js",
+    url: "https://icon.icepanel.io/Technology/svg/Node.js.svg",
+    tooltip: "JavaScript Runtime",
+    rx: 210, ry: 105,
+    size: 46,
+    opacity: 0.65,
+    zIndex: 24, // In front
+    duration: 32,
+    startAngle: Math.PI / 4,
+    direction: -1, // Counter-clockwise
+    blur: false
+  },
+  {
+    name: "Docker",
+    url: "https://icon.icepanel.io/Technology/svg/Docker.svg",
+    tooltip: "Containerization",
+    rx: 210, ry: 105,
+    size: 40,
+    opacity: 0.55,
+    zIndex: 21, // In front
+    duration: 32,
+    startAngle: (5 * Math.PI) / 4,
+    direction: -1,
+    blur: false
+  },
+  {
+    name: "AWS",
+    url: "https://icon.icepanel.io/Technology/svg/AWS.svg",
+    tooltip: "Cloud Platform",
+    rx: 210, ry: 105,
+    size: 44,
+    opacity: 0.45,
+    zIndex: 8, // Behind
+    duration: 32,
+    startAngle: (3 * Math.PI) / 4,
+    direction: -1,
+    blur: true
+  },
+  {
+    name: "TypeScript",
+    url: "https://icon.icepanel.io/Technology/svg/TypeScript.svg",
+    tooltip: "Typed JS",
+    rx: 210, ry: 105,
+    size: 40,
+    opacity: 0.50,
+    zIndex: 9, // Behind
+    duration: 32,
+    startAngle: (7 * Math.PI) / 4,
+    direction: -1,
+    blur: false
+  },
+  // Large Ellipse
+  {
+    name: "Next.js",
+    url: "https://cdn.simpleicons.org/nextdotjs/ffffff",
+    tooltip: "React Framework",
+    rx: 290, ry: 145,
+    size: 42,
+    opacity: 0.60,
+    zIndex: 22, // In front
+    duration: 40,
+    startAngle: Math.PI / 6,
+    direction: 1, // Clockwise
+    blur: false
+  },
+  {
+    name: "JavaScript",
+    url: "https://cdn.simpleicons.org/javascript/F7DF1E",
+    tooltip: "Language",
+    rx: 290, ry: 145,
+    size: 38,
+    opacity: 0.55,
+    zIndex: 23, // In front
+    duration: 40,
+    startAngle: (5 * Math.PI) / 6,
+    direction: 1,
+    blur: false
+  },
+  {
+    name: "GitHub",
+    url: "https://cdn.simpleicons.org/github/ffffff",
+    tooltip: "Version Control",
+    rx: 290, ry: 145,
+    size: 36,
+    opacity: 0.40,
+    zIndex: 6, // Behind
+    duration: 40,
+    startAngle: (7 * Math.PI) / 6,
+    direction: 1,
+    blur: true
+  },
+  {
+    name: "PostgreSQL",
+    url: "https://icon.icepanel.io/Technology/svg/PostgresSQL.svg",
+    tooltip: "Database",
+    rx: 290, ry: 145,
+    size: 36,
+    opacity: 0.45,
+    zIndex: 5, // Behind
+    duration: 40,
+    startAngle: (11 * Math.PI) / 6,
+    direction: 1,
+    blur: true
+  },
+  {
+    name: "Redis",
+    url: "https://icon.icepanel.io/Technology/svg/Redis.svg",
+    tooltip: "Caching",
+    rx: 290, ry: 145,
+    size: 38,
+    opacity: 0.50,
+    zIndex: 10, // Behind
+    duration: 40,
+    startAngle: Math.PI / 2,
+    direction: 1,
+    blur: false
+  },
+  {
+    name: "Postman",
+    url: "https://cdn.simpleicons.org/postman/FF6C37",
+    tooltip: "API Testing",
+    rx: 290, ry: 145,
+    size: 38,
+    opacity: 0.55,
+    zIndex: 20, // In front
+    duration: 40,
+    startAngle: (3 * Math.PI) / 2,
+    direction: 1,
+    blur: false
+  }
 ];
 
-// Helper to compute icon position from angle and radius
-function getPosition(angleDeg, radius) {
-  const rad = (angleDeg * Math.PI) / 180;
-  return {
-    x: Math.cos(rad) * radius,
-    y: Math.sin(rad) * radius,
-  };
+// Generate path coordinates dynamically for 60fps GPU acceleration
+function generatePathKeyframes(rx, ry, startAngle, direction) {
+  const steps = 60;
+  const x = [];
+  const y = [];
+  for (let i = 0; i <= steps; i++) {
+    const angle = startAngle + (i / steps) * 2 * Math.PI * direction;
+    x.push(Math.cos(angle) * rx);
+    y.push(Math.sin(angle) * ry);
+  }
+  return { x, y };
 }
+
+// Subtle slow particles
+const particles = Array.from({ length: 15 }, (_, i) => ({
+  id: i,
+  x: Math.random() * 600 - 300,
+  y: Math.random() * 400 - 200,
+  size: Math.random() * 2 + 1,
+  duration: Math.random() * 8 + 6,
+  delay: Math.random() * -5
+}));
 
 export default function HeroWorkspace() {
   const containerRef = useRef(null);
-  const [isMobile, setIsMobile] = useState(false);
-  const [isTablet, setIsTablet] = useState(false);
-  const [currentProject, setCurrentProject] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [currentLine, setCurrentLine] = useState(0);
+  const [typedText, setTypedText] = useState("");
+  const [terminalLines, setTerminalLines] = useState([]);
+  
+  // Parallax Values
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+  const px = useSpring(rawX, { stiffness: 100, damping: 20 });
+  const py = useSpring(rawY, { stiffness: 100, damping: 20 });
 
-  // Orbit angles (one per ring)
-  const angles = useRef(orbitRings.map(() => 0));
+  // Parallax offsets for depth layering
+  const terminalX = useTransform(px, (v) => v * 6);
+  const terminalY = useTransform(py, (v) => v * 6);
+  const orbitsPX = useTransform(px, (v) => v * 10);
+  const orbitsPY = useTransform(py, (v) => v * 10);
+  const particlesPX = useTransform(px, (v) => v * 15);
+  const particlesPY = useTransform(py, (v) => v * 15);
 
-  // Mouse parallax
-  const mouseX = useMotionValue(0.5);
-  const mouseY = useMotionValue(0.5);
-  const workspaceTranslateX = useSpring(useTransform(mouseX, [0, 1], [-10, 10]), { stiffness: 200, damping: 20 });
-  const workspaceTranslateY = useSpring(useTransform(mouseY, [0, 1], [-8, 8]), { stiffness: 200, damping: 20 });
-
-  // Responsive detection
+  // Command-line deployment script simulation
   useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 640);
-      setIsTablet(window.innerWidth >= 640 && window.innerWidth < 1024);
-    };
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
+    let timer;
+    const log = terminalLogs[currentLine];
 
-  // Rotate terminal projects every 5 seconds
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentProject((prev) => (prev + 1) % projects.length);
-    }, 5000);
-    return () => clearInterval(interval);
-  }, []);
+    if (!log) {
+      // Loop reset
+      timer = setTimeout(() => {
+        setTerminalLines([]);
+        setTypedText("");
+        setCurrentLine(0);
+      }, 5000);
+      return () => clearTimeout(timer);
+    }
 
-  // Animation loop for orbits
-  useEffect(() => {
-    if (paused) return;
-    let rafId;
-    const loop = () => {
-      orbitRings.forEach((ring, i) => {
-        angles.current[i] = (angles.current[i] + ring.speed * ring.direction) % 360;
-      });
-      // Force re-render (we'll read angles.current in render)
-      rafId = requestAnimationFrame(loop);
-    };
-    rafId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(rafId);
-  }, [paused]);
+    if (log.type === "cmd") {
+      let charIndex = 0;
+      const type = () => {
+        if (charIndex <= log.text.length) {
+          setTypedText(log.text.slice(0, charIndex));
+          charIndex++;
+          timer = setTimeout(type, 60);
+        } else {
+          timer = setTimeout(() => {
+            setTerminalLines((prev) => [...prev, log]);
+            setTypedText("");
+            setCurrentLine((c) => c + 1);
+          }, 800);
+        }
+      };
+      type();
+    } else {
+      timer = setTimeout(() => {
+        setTerminalLines((prev) => [...prev, log]);
+        setCurrentLine((c) => c + 1);
+      }, log.type === "success" || log.type === "status" ? 1000 : 600);
+    }
+
+    return () => clearTimeout(timer);
+  }, [currentLine]);
 
   const handleMouseMove = useCallback((e) => {
     if (!containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width;
-    const y = (e.clientY - rect.top) / rect.height;
-    mouseX.set(x);
-    mouseY.set(y);
-  }, [mouseX, mouseY]);
+    const r = containerRef.current.getBoundingClientRect();
+    const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+    const ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+    rawX.set(nx);
+    rawY.set(ny);
+  }, [rawX, rawY]);
 
-  const handleMouseLeave = () => {
-    mouseX.set(0.5);
-    mouseY.set(0.5);
-  };
-
-  // Adjust radii for tablet
-  const scaleFactor = isTablet ? 0.7 : 1;
-  const mobileRadii = isMobile;
-
-  // Determine which icons to show on mobile (only 4)
-  const mobileIcons = isMobile
-    ? orbitRings.flatMap((ring) => ring.items).filter((_, idx) => idx < 4)
-    : null;
+  const handleMouseLeave = useCallback(() => {
+    rawX.set(0);
+    rawY.set(0);
+  }, [rawX, rawY]);
 
   return (
-    <motion.div
+    <div
       ref={containerRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      style={{ x: workspaceTranslateX, y: workspaceTranslateY }}
-      initial={{ opacity: 0, x: 60 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ delay: 3.2, duration: 0.8, ease: "easeOut" }}
-      className="relative w-full h-[500px] md:h-[600px] flex items-center justify-center"
+      className="absolute inset-0 w-full h-full flex items-center justify-center select-none overflow-visible"
     >
-      {/* Background noise */}
-      <div className="absolute inset-0 bg-[url('/assets/noise.jpg')] opacity-[0.02] pointer-events-none" />
-
-      {/* Terminal Window (floating) */}
+      {/* ── PARALLAX ORBITAL SYSTEM CENTERED ON SHIFTED MIDPOINT ── */}
       <motion.div
-        animate={{ y: [0, -6, 0] }}
-        transition={{ duration: 7, ease: "easeInOut", repeat: Infinity }}
-        className="absolute z-30 w-[280px] sm:w-[320px] md:w-[360px] bg-bg-card/90 backdrop-blur-lg border border-border-primary rounded-xl shadow-2xl shadow-black/40 overflow-hidden"
+        style={{
+          x: orbitsPX,
+          y: orbitsPY,
+          // Center terminal system inside the right column (perfect 50/50 balance)
+          left: "12%",
+          top: "17%"
+        }}
+        className="absolute w-[800px] h-[500px] flex items-center justify-center -translate-x-1/2 -translate-y-1/2 overflow-visible"
       >
-        <div className="flex items-center px-4 py-2 bg-bg-secondary border-b border-border-primary">
-          <div className="flex gap-1.5">
-            <span className="w-3 h-3 rounded-full bg-text-muted/40" />
-            <span className="w-3 h-3 rounded-full bg-text-muted/40" />
-            <span className="w-3 h-3 rounded-full bg-text-muted/40" />
-          </div>
-          <div className="ml-3 text-xs font-body text-text-muted">terminal.sh</div>
-        </div>
-        <div className="p-5 min-h-[100px]">
-          <AnimatePresence mode="wait">
+        {/* Subtle Ellipse Guide Paths */}
+        <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-[0.08]" style={{ overflow: 'visible' }}>
+          <ellipse cx="400" cy="250" rx="130" ry="65" stroke="rgba(255,255,255,0.3)" strokeWidth="1.2" fill="none" strokeDasharray="3 5" />
+          <ellipse cx="400" cy="250" rx="210" ry="105" stroke="rgba(255,255,255,0.3)" strokeWidth="1.2" fill="none" strokeDasharray="3 5" />
+          <ellipse cx="400" cy="250" rx="290" ry="145" stroke="rgba(255,255,255,0.3)" strokeWidth="1.2" fill="none" strokeDasharray="3 5" />
+        </svg>
+
+        {/* Orbiting Icons */}
+        {orbits.map((item) => {
+          const keyframes = generatePathKeyframes(item.rx, item.ry, item.startAngle, item.direction);
+          const [hovered, setHovered] = useState(false);
+
+          return (
             <motion.div
-              key={currentProject}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.3 }}
+              key={item.name}
+              style={{
+                zIndex: item.zIndex,
+                x: keyframes.x,
+                y: keyframes.y,
+              }}
+              animate={{
+                x: keyframes.x,
+                y: keyframes.y,
+              }}
+              transition={{
+                duration: item.duration,
+                repeat: Infinity,
+                ease: "linear"
+              }}
+              whileHover={{
+                scale: 1.08,
+                zIndex: 35,
+                transition: { type: "spring", stiffness: 250, damping: 15 }
+              }}
+              onHoverStart={() => setHovered(true)}
+              onHoverEnd={() => setHovered(false)}
+              className="absolute cursor-pointer"
             >
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-green-500 text-sm">✓</span>
-                <span className="text-sm font-body font-medium text-text-primary">
-                  {projects[currentProject].name}
-                </span>
-              </div>
-              <p className="text-xs text-text-secondary font-body mb-2">
-                {projects[currentProject].desc}
-              </p>
-              <div className="flex items-center gap-1.5">
-                <span className="text-[10px] text-text-muted">Status:</span>
-                <span className={`text-xs font-medium ${projects[currentProject].color}`}>
-                  {projects[currentProject].status}
-                </span>
-                {projects[currentProject].status === "Deploying..." && (
-                  <span className="w-2 h-2 bg-blue-400 rounded-full animate-pulse" />
-                )}
+              <div
+                style={{
+                  width: item.size,
+                  height: item.size,
+                  translateX: -item.size / 2,
+                  translateY: -item.size / 2,
+                  filter: item.blur ? "blur(0.8px)" : "none",
+                }}
+                className="relative group rounded-xl bg-bg-card/75 backdrop-blur-md border border-border-primary/50 shadow-md flex items-center justify-center transition-all duration-300 hover:border-accent/40 hover:shadow-[0_0_15px_rgba(177,90,43,0.15)]"
+              >
+                <img
+                  src={item.url}
+                  alt={item.name}
+                  style={{ width: "50%", height: "50%" }}
+                  className="object-contain"
+                />
+
+                {/* Tooltip */}
+                <AnimatePresence>
+                  {hovered && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 5, scale: 0.95 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 5, scale: 0.95 }}
+                      transition={{ duration: 0.12 }}
+                      className="absolute -top-11 bg-bg-card/95 border border-border-primary rounded-lg px-2.5 py-1 shadow-lg pointer-events-none whitespace-nowrap text-[10px] font-body text-text-primary"
+                    >
+                      {item.name}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             </motion.div>
-          </AnimatePresence>
-        </div>
+          );
+        })}
+
+        {/* ── macOS-Style Terminal Centerpiece ── */}
+        <motion.div
+          style={{
+            x: terminalX,
+            y: terminalY,
+            boxShadow: "0 28px 60px rgba(0,0,0,0.6), 0 0 30px rgba(177,90,43,0.05)",
+          }}
+          animate={{
+            y: [0, -5, 0]
+          }}
+          transition={{
+            duration: 12,
+            ease: "easeInOut",
+            repeat: Infinity,
+            repeatType: "mirror"
+          }}
+          className="relative z-20 w-[350px] bg-[#0c0c0e]/95 border border-border-primary rounded-xl overflow-hidden translate-x-[-175px] translate-y-[-125px]"
+        >
+          {/* Header Bar */}
+          <div className="flex items-center px-4 py-2.5 bg-bg-secondary/90 border-b border-border-primary">
+            <div className="flex gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]/80" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#febc2e]/80" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#28c840]/80" />
+            </div>
+            <div className="ml-3 text-[10px] font-body text-text-muted">terminal.sh</div>
+            <div className="ml-auto flex items-center gap-1.5 bg-success/10 px-2 py-0.5 rounded-full border border-success/20">
+              <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+              <span className="text-[8px] font-body text-success font-semibold tracking-wider">RUNNING</span>
+            </div>
+          </div>
+
+          {/* Terminal Console Panel */}
+          <div className="p-4 font-body text-[11px] leading-relaxed min-h-[140px] flex flex-col justify-end text-text-secondary">
+            <div className="flex-1 overflow-y-auto space-y-1.5 flex flex-col justify-end">
+              {terminalLines.map((log, index) => {
+                if (log.type === "header") {
+                  return (
+                    <div key={index} className="text-text-primary font-bold flex items-center gap-1.5 mt-1">
+                      <span className="text-green-500">✓</span> {log.text}
+                    </div>
+                  );
+                }
+                if (log.type === "desc") {
+                  return (
+                    <div key={index} className="text-text-muted pl-4">
+                      {log.text}
+                    </div>
+                  );
+                }
+                if (log.type === "status") {
+                  return (
+                    <div key={index} className="text-accent pl-4 flex items-center gap-1.5 font-semibold">
+                      <span className="w-1.5 h-1.5 bg-accent rounded-full animate-pulse" />
+                      {log.text}
+                    </div>
+                  );
+                }
+                if (log.type === "url") {
+                  return (
+                    <div key={index} className="text-blue-400 pl-4 underline">
+                      {log.text}
+                    </div>
+                  );
+                }
+                return (
+                  <div
+                    key={index}
+                    className={
+                      log.type === "cmd"
+                        ? "text-text-primary"
+                        : log.type === "success"
+                        ? "text-green-400 font-semibold"
+                        : "text-text-muted"
+                    }
+                  >
+                    {log.text}
+                  </div>
+                );
+              })}
+
+              {/* Typing Line */}
+              {terminalLogs[currentLine]?.type === "cmd" && (
+                <div className="text-text-primary">
+                  {typedText}
+                  <span className="animate-pulse ml-0.5">|</span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Continuous Progress / Loader */}
+          <div className="h-px bg-border-primary mx-4" />
+          <div className="flex items-center gap-3 px-4 py-2.5">
+            <div className="flex-1 h-0.5 bg-border-primary/50 rounded-full overflow-hidden">
+              <motion.div
+                className="h-full bg-accent rounded-full"
+                animate={{ width: ["0%", "100%"] }}
+                transition={{ duration: 4.5, repeat: Infinity, ease: "linear" }}
+              />
+            </div>
+            <span className="text-[8px] font-body text-text-muted uppercase tracking-widest">
+              deploying
+            </span>
+          </div>
+        </motion.div>
       </motion.div>
 
-      {/* Orbit rings (desktop/tablet) or simplified mobile icons */}
-      {!isMobile ? (
-        orbitRings.map((ring, ringIndex) => {
-          const radius = ring.radius * scaleFactor;
-          return ring.items.map((item, itemIndex) => {
-            // Evenly distribute items around the circle
-            const baseAngleOffset = (itemIndex / ring.items.length) * 360;
-            const currentAngle = (angles.current[ringIndex] + baseAngleOffset) % 360;
-            const { x, y } = getPosition(currentAngle, radius);
-
-            return (
-              <OrbitIcon
-                key={item.name}
-                item={item}
-                x={x}
-                y={y}
-                ringIndex={ringIndex}
-                depth={ringIndex}  // 0=inner(closest), 2=outer(far)
-                onHoverStart={() => setPaused(true)}
-                onHoverEnd={() => setPaused(false)}
-              />
-            );
-          });
-        })
-      ) : (
-        // Mobile: show only first 4 icons in a small cluster
-        mobileIcons.map((item, i) => {
-          const x = (i % 2 === 0 ? -60 : 60) * scaleFactor;
-          const y = (i < 2 ? -60 : 60) * scaleFactor;
-          return (
-            <OrbitIcon
-              key={item.name}
-              item={item}
-              x={x}
-              y={y}
-              ringIndex={0}
-              depth={0}
-              staticPosition
-            />
-          );
-        })
-      )}
-    </motion.div>
-  );
-}
-
-// Individual orbit icon with tooltip and micro‑animations
-function OrbitIcon({ item, x, y, ringIndex, depth, staticPosition, onHoverStart, onHoverEnd }) {
-  const [hovered, setHovered] = useState(false);
-  const [tooltipVisible, setTooltipVisible] = useState(false);
-
-  // Depth scaling: inner ring icons are slightly larger and brighter
-  const scale = depth === 0 ? 1.05 : depth === 1 ? 0.95 : 0.85;
-  const opacity = depth === 0 ? 1 : depth === 1 ? 0.8 : 0.65;
-
-  // Micro‑animations (subtle continuous motions)
-  const microAnim = useMotionValue(0);
-  useEffect(() => {
-    const interval = setInterval(() => {
-      microAnim.set((microAnim.get() + 0.02) % (Math.PI * 2));
-    }, 30);
-    return () => clearInterval(interval);
-  }, []);
-
-  // Different animation per icon type
-  let transformStyle = {};
-  const phase = microAnim.get();
-  switch (item.name) {
-    case "React":
-      transformStyle = { rotate: Math.sin(phase) * 3 };
-      break;
-    case "Node.js":
-      transformStyle = { scale: 1 + Math.sin(phase * 2) * 0.02 };
-      break;
-    case "MongoDB":
-      transformStyle = { y: Math.sin(phase * 1.5) * 3 };
-      break;
-    case "Git":
-      transformStyle = { rotate: Math.cos(phase) * 2 };
-      break;
-    case "AWS":
-      transformStyle = { boxShadow: `0 0 ${6 + Math.sin(phase) * 3}px rgba(177,90,43,0.2)` };
-      break;
-    default:
-      transformStyle = {};
-  }
-
-  const handleClick = () => {
-    // Interactive shortcuts
-    switch (item.name) {
-      case "React":
-        document.getElementById("skills")?.scrollIntoView({ behavior: "smooth" });
-        break;
-      case "AWS":
-        document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
-        break;
-      case "MongoDB":
-        document.getElementById("skills")?.scrollIntoView({ behavior: "smooth" });
-        break;
-      case "Node.js":
-        document.getElementById("philosophy")?.scrollIntoView({ behavior: "smooth" });
-        break;
-      default:
-        // no action
-    }
-  };
-
-  return (
-    <motion.div
-      className="absolute left-1/2 top-1/2 z-10"
-      style={{
-        x: staticPosition ? x : x,
-        y: staticPosition ? y : y,
-        scale: scale,
-        opacity: opacity,
-        ...transformStyle,
-      }}
-      whileHover={{ scale: 1.15, rotate: 0, y: -6, transition: { type: "spring", stiffness: 300 } }}
-      onHoverStart={() => {
-        setHovered(true);
-        setTooltipVisible(true);
-        onHoverStart && onHoverStart();
-      }}
-      onHoverEnd={() => {
-        setHovered(false);
-        setTooltipVisible(false);
-        onHoverEnd && onHoverEnd();
-      }}
-      onClick={handleClick}
-    >
-      <div className="relative -translate-x-1/2 -translate-y-1/2 group cursor-pointer">
-        <div
-          className={`w-10 h-10 md:w-12 md:h-12 bg-bg-primary/80 backdrop-blur-sm border rounded-xl flex items-center justify-center transition-all duration-300 ${
-            hovered
-              ? "border-accent shadow-lg shadow-accent/20"
-              : "border-border-primary"
-          }`}
-        >
-          <TechIcon
-            name={item.icon}
-            className={`transition-colors duration-300 ${
-              hovered ? "text-accent" : "text-text-secondary"
-            }`}
-            size={20}
+      {/* ── SUBTLE SLOW ORANGE BACKGROUND PARTICLES ── */}
+      <motion.div
+        style={{
+          x: particlesPX,
+          y: particlesPY,
+        }}
+        className="absolute inset-0 pointer-events-none"
+      >
+        {particles.map((p) => (
+          <motion.div
+            key={p.id}
+            style={{
+              width: p.size,
+              height: p.size,
+              left: `calc(50% + ${p.x}px)`,
+              top: `calc(50% + ${p.y}px)`,
+            }}
+            animate={{
+              y: [0, -40, 0],
+              opacity: [0.15, 0.45, 0.15]
+            }}
+            transition={{
+              duration: p.duration,
+              delay: p.delay,
+              repeat: Infinity,
+              ease: "easeInOut"
+            }}
+            className="absolute rounded-full bg-accent"
           />
-        </div>
-        {/* Tooltip */}
-        <AnimatePresence>
-          {tooltipVisible && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 10 }}
-              transition={{ duration: 0.2 }}
-              className="absolute -top-14 left-1/2 -translate-x-1/2 bg-bg-card/90 backdrop-blur-md border border-border-primary rounded-lg px-3 py-1.5 shadow-xl pointer-events-none whitespace-nowrap"
-            >
-              <p className="text-xs font-body text-text-primary">{item.name}</p>
-              <p className="text-[10px] text-text-secondary">{item.tooltip}</p>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </motion.div>
+        ))}
+      </motion.div>
+    </div>
   );
 }

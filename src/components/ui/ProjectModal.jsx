@@ -1,5 +1,5 @@
-import { useEffect, useState, useCallback, useRef } from "react";
-import { motion, AnimatePresence, useMotionValue, useSpring } from "framer-motion";
+import { useEffect, useState, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { FiX, FiExternalLink, FiGithub } from "react-icons/fi";
 
 const loadingSteps = [
@@ -14,22 +14,25 @@ export default function ProjectModal({ project, initialRect, onClose }) {
   const [step, setStep] = useState(0);
   const [contentVisible, setContentVisible] = useState(false);
 
-  // Close on ESC
   const handleKeyDown = useCallback(
     (e) => {
       if (e.key === "Escape") onClose();
     },
     [onClose]
   );
+
   useEffect(() => {
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    // Prevent body scroll
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "";
+    };
   }, [handleKeyDown]);
 
-  // Loading sequence (start after expansion completes)
   useEffect(() => {
     if (!project) return;
-    // Small delay so the expansion animation finishes
     const timer = setTimeout(() => {
       setLoading(true);
       setStep(0);
@@ -43,13 +46,12 @@ export default function ProjectModal({ project, initialRect, onClose }) {
         });
       }, 150);
       return () => clearInterval(interval);
-    }, 500); // expansion duration ~0.5s
+    }, 500);
     return () => clearTimeout(timer);
   }, [project]);
 
   if (!project) return null;
 
-  // Animation values for the card‑to‑fullscreen transition
   const initial = initialRect
     ? {
         position: "fixed",
@@ -87,7 +89,7 @@ export default function ProjectModal({ project, initialRect, onClose }) {
             opacity: 1,
             position: "fixed",
           }}
-          exit={initial} // reverse back to card position
+          exit={initial}
           transition={{ duration: 0.5, ease: [0.32, 0.72, 0, 1] }}
           onClick={(e) => e.stopPropagation()}
           className="bg-bg-card border border-border-primary overflow-y-auto"
@@ -95,15 +97,15 @@ export default function ProjectModal({ project, initialRect, onClose }) {
           {/* Close button */}
           <button
             onClick={onClose}
-            className="fixed top-6 right-6 z-50 p-3 rounded-full bg-bg-primary/50 border border-border-primary text-text-secondary hover:text-white transition-colors"
+            className="fixed top-4 right-4 md:top-6 md:right-6 z-50 p-2.5 md:p-3 rounded-full bg-bg-primary/80 border border-border-primary text-text-secondary hover:text-white transition-colors touch-manipulation min-w-[44px] min-h-[44px] flex items-center justify-center"
           >
-            <FiX size={22} />
+            <FiX size={20} />
           </button>
 
           <div className="min-h-screen flex flex-col">
             {loading ? (
               <div className="flex-1 flex items-center justify-center">
-                <div className="font-body text-sm text-green-500 space-y-2">
+                <div className="font-body text-sm text-green-500 space-y-2 px-6">
                   {loadingSteps.slice(0, step + 1).map((line, i) => (
                     <motion.p
                       key={i}
@@ -123,32 +125,32 @@ export default function ProjectModal({ project, initialRect, onClose }) {
                 variants={{
                   visible: { transition: { staggerChildren: 0.1, delayChildren: 0.2 } },
                 }}
-                className="px-6 md:px-12 py-12 max-w-5xl mx-auto w-full"
+                className="px-5 md:px-10 lg:px-12 py-10 md:py-12 max-w-5xl mx-auto w-full"
               >
                 {/* Hero Screenshot */}
                 <motion.div
                   variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-                  className="rounded-2xl overflow-hidden border border-border-primary mb-10"
+                  className="rounded-2xl overflow-hidden border border-border-primary mb-8 md:mb-10"
                 >
                   <img
                     src={project.image}
                     alt={project.title}
-                    className="w-full h-64 md:h-96 object-cover"
+                    className="w-full h-48 sm:h-64 md:h-80 lg:h-96 object-cover"
                   />
                 </motion.div>
 
                 {/* Title & Status */}
                 <motion.div
                   variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-                  className="flex flex-col md:flex-row md:items-end justify-between mb-8"
+                  className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between mb-7 md:mb-8"
                 >
                   <div>
-                    <h1 className="text-4xl md:text-5xl font-heading font-bold text-text-primary">
+                    <h1 className="text-[clamp(1.75rem,6vw,3rem)] font-heading font-bold text-text-primary leading-tight">
                       {project.title}
                     </h1>
-                    <p className="text-text-secondary text-sm mt-2">{project.category}</p>
+                    <p className="text-text-secondary text-sm mt-1.5">{project.category}</p>
                   </div>
-                  <span className="mt-4 md:mt-0 px-4 py-1 text-xs uppercase font-body border border-accent text-accent rounded-full self-start md:self-auto">
+                  <span className="px-4 py-1.5 text-xs uppercase font-body border border-accent text-accent rounded-full self-start">
                     {project.status}
                   </span>
                 </motion.div>
@@ -156,52 +158,43 @@ export default function ProjectModal({ project, initialRect, onClose }) {
                 {/* Quick Stats */}
                 <motion.div
                   variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-                  className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10"
+                  className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-8 md:mb-10"
                 >
-                  <div className="bg-bg-card/60 border border-border-primary rounded-xl p-4 text-center">
-                    <div className="text-2xl font-heading font-bold text-text-primary">
-                      {project.technologies.length}
+                  {[
+                    { val: project.technologies.length, label: "Tech Stack" },
+                    { val: project.features.length, label: "Features" },
+                    { val: project.status === "LIVE" ? "✓" : "–", label: "Deployed" },
+                    { val: "●", label: "Active", accent: true },
+                  ].map((stat, i) => (
+                    <div key={i} className="bg-bg-card/60 border border-border-primary rounded-xl p-3.5 md:p-4 text-center">
+                      <div className={`text-xl md:text-2xl font-heading font-bold ${stat.accent ? "text-accent" : "text-text-primary"}`}>
+                        {stat.val}
+                      </div>
+                      <div className="text-[10px] md:text-xs text-text-secondary uppercase tracking-wider mt-0.5">{stat.label}</div>
                     </div>
-                    <div className="text-xs text-text-secondary uppercase tracking-wider">Tech Stack</div>
-                  </div>
-                  <div className="bg-bg-card/60 border border-border-primary rounded-xl p-4 text-center">
-                    <div className="text-2xl font-heading font-bold text-text-primary">
-                      {project.features.length}
-                    </div>
-                    <div className="text-xs text-text-secondary uppercase tracking-wider">Features</div>
-                  </div>
-                  <div className="bg-bg-card/60 border border-border-primary rounded-xl p-4 text-center">
-                    <div className="text-2xl font-heading font-bold text-text-primary">
-                      {project.status === "LIVE" ? "✓" : "–"}
-                    </div>
-                    <div className="text-xs text-text-secondary uppercase tracking-wider">Deployed</div>
-                  </div>
-                  <div className="bg-bg-card/60 border border-border-primary rounded-xl p-4 text-center">
-                    <div className="text-2xl font-heading font-bold text-accent">●</div>
-                    <div className="text-xs text-text-secondary uppercase tracking-wider">Active</div>
-                  </div>
+                  ))}
                 </motion.div>
 
                 {/* Overview */}
                 <motion.section
                   variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-                  className="mb-10"
+                  className="mb-8 md:mb-10"
                 >
-                  <h2 className="text-2xl font-heading font-bold text-text-primary mb-4">Overview</h2>
-                  <p className="text-text-secondary leading-relaxed">{project.detailedDescription}</p>
+                  <h2 className="text-xl md:text-2xl font-heading font-bold text-text-primary mb-3 md:mb-4">Overview</h2>
+                  <p className="text-[15px] md:text-base text-text-secondary leading-relaxed">{project.detailedDescription}</p>
                 </motion.section>
 
                 {/* Features */}
                 <motion.section
                   variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-                  className="mb-10"
+                  className="mb-8 md:mb-10"
                 >
-                  <h2 className="text-2xl font-heading font-bold text-text-primary mb-4">Key Features</h2>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <h2 className="text-xl md:text-2xl font-heading font-bold text-text-primary mb-3 md:mb-4">Key Features</h2>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 md:gap-3">
                     {project.features.map((f, i) => (
                       <div key={i} className="flex items-start gap-2 text-text-secondary">
-                        <span className="text-accent mt-0.5">▹</span>
-                        <span>{f}</span>
+                        <span className="text-accent mt-0.5 shrink-0">▹</span>
+                        <span className="text-[14px] md:text-base">{f}</span>
                       </div>
                     ))}
                   </div>
@@ -211,13 +204,13 @@ export default function ProjectModal({ project, initialRect, onClose }) {
                 {project.architecture && (
                   <motion.section
                     variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-                    className="mb-10"
+                    className="mb-8 md:mb-10"
                   >
-                    <h2 className="text-2xl font-heading font-bold text-text-primary mb-4">Architecture</h2>
-                    <div className="flex flex-wrap gap-6 text-sm font-body">
+                    <h2 className="text-xl md:text-2xl font-heading font-bold text-text-primary mb-3 md:mb-4">Architecture</h2>
+                    <div className="flex flex-wrap gap-4 md:gap-6 text-sm font-body">
                       {Object.entries(project.architecture).map(([key, val]) => (
                         <div key={key} className="flex items-center gap-2">
-                          <span className="text-text-muted uppercase text-xs">{key}</span>
+                          <span className="text-text-muted uppercase text-[10px] md:text-xs">{key}</span>
                           <span className="text-text-primary font-medium">{val}</span>
                         </div>
                       ))}
@@ -228,18 +221,17 @@ export default function ProjectModal({ project, initialRect, onClose }) {
                 {/* Tech Stack */}
                 <motion.section
                   variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-                  className="mb-10"
+                  className="mb-8 md:mb-10"
                 >
-                  <h2 className="text-2xl font-heading font-bold text-text-primary mb-4">Tech Stack</h2>
-                  <div className="flex flex-wrap gap-3">
+                  <h2 className="text-xl md:text-2xl font-heading font-bold text-text-primary mb-3 md:mb-4">Tech Stack</h2>
+                  <div className="flex flex-wrap gap-2 md:gap-3">
                     {project.technologies.map((tech) => (
-                      <motion.span
+                      <span
                         key={tech}
-                        whileHover={{ y: -2 }}
-                        className="px-4 py-2 text-xs font-body border border-border-primary rounded-full text-text-secondary hover:border-accent hover:text-white transition-all duration-200"
+                        className="px-3 md:px-4 py-1.5 md:py-2 text-xs font-body border border-border-primary rounded-full text-text-secondary hover:border-accent hover:text-white transition-all duration-200"
                       >
                         {tech}
-                      </motion.span>
+                      </span>
                     ))}
                   </div>
                 </motion.section>
@@ -247,23 +239,23 @@ export default function ProjectModal({ project, initialRect, onClose }) {
                 {/* Action Buttons */}
                 <motion.div
                   variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-                  className="flex gap-4 mt-12"
+                  className="flex flex-col sm:flex-row gap-3 mt-10 md:mt-12"
                 >
                   <a
                     href={project.live}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-2 px-6 py-3 bg-white text-black rounded-full text-sm font-body font-medium hover:bg-gray-200 transition-colors"
+                    className="flex items-center justify-center gap-2 h-12 px-6 bg-white text-black rounded-xl text-sm font-body font-medium hover:bg-gray-200 transition-colors touch-manipulation"
                   >
-                    Live Demo <FiExternalLink size={18} />
+                    Live Demo <FiExternalLink size={16} />
                   </a>
                   <a
                     href={project.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-2 px-6 py-3 border border-border-primary rounded-full text-sm font-body hover:border-accent transition-colors"
+                    className="flex items-center justify-center gap-2 h-12 px-6 border border-border-primary rounded-xl text-sm font-body hover:border-accent transition-colors touch-manipulation"
                   >
-                    GitHub <FiGithub size={18} />
+                    GitHub <FiGithub size={16} />
                   </a>
                 </motion.div>
               </motion.div>

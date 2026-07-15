@@ -3,7 +3,6 @@ import { motion, useAnimation } from "framer-motion";
 import HeroWorkspace from "./HeroWorkspace";
 import ScrollIndicator from "../ui/ScrollIndicator";
 
-
 // Per-character animation helper
 function TypewriteText({ text, delay, className }) {
   const controls = useAnimation();
@@ -31,48 +30,65 @@ function TypewriteText({ text, delay, className }) {
   );
 }
 
+// Mobile-only name animation (faster, simpler)
+function MobileTypewriteText({ text, delay, className }) {
+  const [started, setStarted] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setStarted(true), delay * 1000);
+    return () => clearTimeout(timer);
+  }, [delay]);
+  return (
+    <motion.span
+      className={className}
+      initial={{ opacity: 0, y: 20 }}
+      animate={started ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.5 }}
+    >
+      {text}
+    </motion.span>
+  );
+}
+
 export default function Hero() {
   const [showContent, setShowContent] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
   useEffect(() => {
     setShowContent(true);
+    const checkMobile = () => setIsMobile(window.innerWidth < 1024);
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
   const scrollToSection = (id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const [scrollY, setScrollY] = useState(0);
-  useEffect(() => {
-    const handleScroll = () => setScrollY(window.scrollY);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
   return (
-    <section className="relative min-h-screen flex items-center overflow-hidden">
+    <section id="home" className="relative min-h-screen flex items-center overflow-hidden">
       {/* Background grain */}
       <div className="absolute inset-0 bg-[url('/assets/noise.jpg')] opacity-[0.03] pointer-events-none" />
 
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 lg:px-12 grid lg:grid-cols-2 gap-16 items-center">
-        {/* LEFT SIDE – Typography (staggered) */}
-        <div className="space-y-8">
-          {/* Subtitle */}
+      {/* ── DESKTOP LAYOUT (lg+) ── */}
+      <div className="hidden lg:grid relative z-10 w-full max-w-7xl mx-auto px-10 xl:px-16 gap-0 items-center"
+           style={{ gridTemplateColumns: "45fr 55fr", minHeight: "100vh" }}>
+        {/* LEFT – Typography */}
+        <div className="space-y-8 py-24">
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.8, duration: 0.6 }}
             className="text-sm uppercase tracking-[0.3em] text-text-muted font-nav"
           >
-            MERN Stack & Cloud Engineer
+            MERN Stack &amp; Cloud Engineer
           </motion.p>
 
-          {/* Name – per character animation */}
-          <div className="text-7xl md:text-8xl lg:text-9xl font-heading font-bold leading-[0.85] tracking-tight">
+          <div className="text-9xl font-heading font-bold leading-[0.85] tracking-tight">
             <TypewriteText text="HARSHAL" delay={1.2} className="text-text-primary block" />
-            <TypewriteText text="BORSE" delay={1.2} className="text-text-primary block" />
+            <TypewriteText text="BORSE"   delay={1.2} className="text-text-primary block" />
           </div>
 
-          {/* Accent divider */}
           <motion.div
             initial={{ width: 0 }}
             animate={{ width: 80 }}
@@ -80,24 +96,22 @@ export default function Hero() {
             className="h-0.5 bg-accent"
           />
 
-          {/* Description */}
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 2.3, duration: 0.6 }}
-            className="text-base md:text-lg text-text-secondary max-w-md leading-relaxed"
+            className="text-lg text-text-secondary leading-relaxed"
+            style={{ maxWidth: 480 }}
           >
-            Designing scalable web applications and cloud‑native solutions with robust architecture and seamless user experiences.
+            Designing scalable web applications and cloud&#8209;native solutions with robust architecture and seamless user experiences.
           </motion.p>
 
-          {/* Buttons */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 2.8, duration: 0.6 }}
-            className="flex flex-wrap gap-5 pt-4"
+            className="flex items-center gap-5"
           >
-            {/* Primary Button */}
             <motion.button
               whileHover={{ scale: 1.03, boxShadow: "0 4px 20px rgba(0,0,0,0.3)" }}
               whileTap={{ scale: 0.98 }}
@@ -105,23 +119,12 @@ export default function Hero() {
               className="group relative px-8 py-3.5 bg-white text-black rounded-xl font-body font-medium text-sm uppercase tracking-wider overflow-hidden transition-all duration-300"
             >
               View Projects
-              <motion.span
-                className="inline-block ml-2"
-                initial={{ x: 0 }}
-                whileHover={{ x: 3 }}
-                transition={{ duration: 0.2 }}
-              >
+              <motion.span className="inline-block ml-2" initial={{ x: 0 }} whileHover={{ x: 3 }} transition={{ duration: 0.2 }}>
                 →
               </motion.span>
-              <motion.div
-                className="absolute bottom-0 left-0 h-0.5 bg-accent"
-                initial={{ width: 0 }}
-                whileHover={{ width: "100%" }}
-                transition={{ duration: 0.3 }}
-              />
+              <motion.div className="absolute bottom-0 left-0 h-0.5 bg-accent" initial={{ width: 0 }} whileHover={{ width: "100%" }} transition={{ duration: 0.3 }} />
             </motion.button>
 
-            {/* Secondary Button */}
             <motion.button
               whileHover={{ scale: 1.03, borderColor: "rgba(177,90,43,0.8)", backgroundColor: "rgba(255,255,255,0.03)" }}
               whileTap={{ scale: 0.98 }}
@@ -129,26 +132,107 @@ export default function Hero() {
               className="group px-8 py-3.5 rounded-xl border border-border-primary text-text-primary font-body font-medium text-sm uppercase tracking-wider transition-all duration-300"
             >
               Contact Me
-              <motion.span
-                className="inline-block ml-2"
-                initial={{ rotate: 0 }}
-                whileHover={{ rotate: 45 }}
-                transition={{ duration: 0.2 }}
-              >
+              <motion.span className="inline-block ml-2" initial={{ rotate: 0 }} whileHover={{ rotate: 45 }} transition={{ duration: 0.2 }}>
                 ↗
               </motion.span>
             </motion.button>
           </motion.div>
         </div>
 
-        {/* RIGHT SIDE – Interactive Workspace */}
-        <div className="hidden lg:block">
+        {/* RIGHT – Floating tech ecosystem */}
+        <div className="relative pt-16" style={{ minHeight: "100vh" }}>
           <HeroWorkspace />
         </div>
       </div>
 
+      {/* ── MOBILE / TABLET LAYOUT (below lg) ── */}
+      <div className="lg:hidden relative z-10 w-full flex flex-col items-center justify-center min-h-screen px-5 md:px-8 pt-24 pb-16 text-center">
+        {/* Role badge */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4, duration: 0.5 }}
+          className="inline-flex items-center gap-2 px-4 py-1.5 mb-8 border border-border-primary rounded-full bg-white/[0.02]"
+        >
+          <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+          <span className="text-[11px] uppercase tracking-[0.25em] text-text-muted font-nav">
+            MERN Stack & Cloud Engineer
+          </span>
+        </motion.div>
+
+        {/* Name – mobile optimized */}
+        <div className="mb-6">
+          <MobileTypewriteText
+            text="HARSHAL"
+            delay={0.6}
+            className="block text-[clamp(3rem,14vw,5rem)] font-heading font-bold leading-[0.9] tracking-tight text-text-primary"
+          />
+          <MobileTypewriteText
+            text="BORSE"
+            delay={0.9}
+            className="block text-[clamp(3rem,14vw,5rem)] font-heading font-bold leading-[0.9] tracking-tight text-text-primary"
+          />
+        </div>
+
+        {/* Accent line */}
+        <motion.div
+          initial={{ width: 0 }}
+          animate={{ width: 48 }}
+          transition={{ delay: 1.3, duration: 0.5 }}
+          className="h-0.5 bg-accent mx-auto mb-6"
+        />
+
+        {/* Description */}
+        <motion.p
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 1.5, duration: 0.5 }}
+          className="text-[15px] text-text-secondary max-w-xs md:max-w-sm leading-relaxed mb-10 mx-auto"
+        >
+          Designing scalable web applications and cloud‑native solutions with robust architecture.
+        </motion.p>
+
+        {/* CTA Buttons – stacked, full-width on mobile */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 1.8, duration: 0.5 }}
+          className="flex flex-col gap-3 w-full max-w-[300px] mx-auto"
+        >
+          <button
+            onClick={() => scrollToSection("projects")}
+            className="w-full h-12 bg-white text-black rounded-xl font-body font-medium text-sm uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-gray-100 transition-colors touch-manipulation"
+          >
+            View Projects →
+          </button>
+          <button
+            onClick={() => scrollToSection("contact")}
+            className="w-full h-12 rounded-xl border border-border-primary text-text-primary font-body font-medium text-sm uppercase tracking-wider flex items-center justify-center gap-2 hover:border-accent hover:bg-white/[0.02] transition-all touch-manipulation"
+          >
+            Contact Me ↗
+          </button>
+        </motion.div>
+
+        {/* Minimal tech stack chips */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 2.1, duration: 0.5 }}
+          className="mt-12 flex flex-wrap justify-center gap-2 max-w-sm mx-auto"
+        >
+          {["React", "Node.js", "MongoDB", "AWS", "Docker"].map((tech) => (
+            <span
+              key={tech}
+              className="px-3 py-1 text-[11px] font-body text-text-muted border border-border-primary rounded-full bg-white/[0.01]"
+            >
+              {tech}
+            </span>
+          ))}
+        </motion.div>
+      </div>
+
       {/* Scroll indicator */}
-      <ScrollIndicator onClick={() => scrollToSection("philosophy")} />
+      <ScrollIndicator onClick={() => scrollToSection("about")} />
     </section>
   );
 }

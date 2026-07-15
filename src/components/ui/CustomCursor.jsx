@@ -5,7 +5,10 @@ export default function CustomCursor() {
   const ringRef = useRef(null);
 
   useEffect(() => {
-    const isTouchDevice = () => "ontouchstart" in window;
+    const isTouchDevice = () =>
+      "ontouchstart" in window ||
+      navigator.maxTouchPoints > 0 ||
+      window.matchMedia("(hover: none) and (pointer: coarse)").matches;
     if (isTouchDevice()) return;
 
     const dot = dotRef.current;

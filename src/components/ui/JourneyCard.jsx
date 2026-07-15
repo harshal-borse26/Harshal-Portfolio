@@ -1,7 +1,7 @@
 import { memo, useRef, useState, useEffect } from "react";
 import { motion, useInView } from "framer-motion";
 
-// ─── Animated counter – single MotionValue created once ─────────────────────
+// ─── Animated counter ─────────────────────────────────────────────────────────
 const Metric = memo(function Metric({ value, suffix, label }) {
   const ref = useRef(null);
   const triggered = useRef(false);
@@ -17,7 +17,6 @@ const Metric = memo(function Metric({ value, suffix, label }) {
 
     const tick = (now) => {
       const progress = Math.min((now - start) / duration, 1);
-      // ease-out cubic
       const eased = 1 - Math.pow(1 - progress, 3);
       setCount(Math.round(eased * value));
       if (progress < 1) requestAnimationFrame(tick);
@@ -27,34 +26,33 @@ const Metric = memo(function Metric({ value, suffix, label }) {
   }, [inView, value]);
 
   return (
-    <div ref={ref} className="flex flex-col items-center gap-1 py-4 flex-1">
-      <span className="text-xl font-heading font-bold text-text-primary leading-none tabular-nums">
+    <div ref={ref} className="flex flex-col items-center gap-1 py-3 md:py-4 flex-1">
+      <span className="text-lg md:text-xl font-heading font-bold text-text-primary leading-none tabular-nums">
         {count}
         <span className="text-accent">{suffix}</span>
       </span>
-      <span className="text-[10px] uppercase tracking-[0.12em] text-text-muted font-medium text-center">
+      <span className="text-[9px] md:text-[10px] uppercase tracking-[0.12em] text-text-muted font-medium text-center leading-tight">
         {label}
       </span>
     </div>
   );
 });
 
-// ─── Single journey card ─────────────────────────────────────────────────────
+// ─── Single journey card ──────────────────────────────────────────────────────
 const JourneyCard = memo(function JourneyCard({ data, isLeft }) {
   return (
     <motion.article
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
+      viewport={{ once: true, margin: "-50px" }}
       transition={{ duration: 0.5, ease: "easeOut" }}
-      whileHover={{ y: -4, transition: { duration: 0.2, ease: "easeOut" } }}
       className="group relative flex flex-col bg-[rgba(255,255,255,0.02)] border border-[rgba(255,255,255,0.06)] rounded-2xl overflow-hidden hover:border-[rgba(234,88,12,0.25)] transition-[border-color] duration-300"
       aria-label={`${data.role} at ${data.company}`}
     >
       {/* Card header */}
-      <div className="px-6 pt-6 pb-5">
+      <div className="px-5 md:px-6 pt-5 md:pt-6 pb-4 md:pb-5">
         {/* Date + Location row */}
-        <div className="flex items-center justify-between mb-5">
+        <div className="flex items-center justify-between mb-4 md:mb-5">
           <span className="flex items-center gap-2 text-[10px] uppercase tracking-[0.14em] text-accent font-jetbrains font-medium">
             <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
             {data.date}
@@ -65,41 +63,41 @@ const JourneyCard = memo(function JourneyCard({ data, isLeft }) {
         </div>
 
         {/* Company logo + role */}
-        <div className="flex items-center gap-3.5 mb-5">
-          <div className="w-10 h-10 rounded-xl bg-[rgba(255,255,255,0.04)] border border-[rgba(255,255,255,0.08)] flex items-center justify-center shrink-0">
+        <div className="flex items-center gap-3 mb-4 md:mb-5">
+          <div className="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-[rgba(255,255,255,0.04)] border border-[rgba(255,255,255,0.08)] flex items-center justify-center shrink-0">
             {data.logo ? (
               <img
                 src={data.logo}
                 alt={data.company}
-                className="w-6 h-6 object-contain"
+                className="w-5 h-5 md:w-6 md:h-6 object-contain"
                 loading="lazy"
               />
             ) : (
-              <span className="text-base font-heading font-bold text-accent select-none">
+              <span className="text-sm md:text-base font-heading font-bold text-accent select-none">
                 {data.company.charAt(0)}
               </span>
             )}
           </div>
           <div>
-            <h3 className="text-base md:text-lg font-heading font-bold text-text-primary leading-tight tracking-tight">
+            <h3 className="text-sm md:text-base lg:text-lg font-heading font-bold text-text-primary leading-tight tracking-tight">
               {data.role}
             </h3>
-            <p className="text-sm text-accent font-medium mt-0.5">{data.company}</p>
+            <p className="text-xs md:text-sm text-accent font-medium mt-0.5">{data.company}</p>
           </div>
         </div>
 
         {/* Separator */}
-        <div className="h-px bg-[rgba(255,255,255,0.06)] mb-5" />
+        <div className="h-px bg-[rgba(255,255,255,0.06)] mb-4 md:mb-5" />
 
         {/* Description */}
-        <p className="text-sm text-text-secondary leading-relaxed mb-5 font-light">
+        <p className="text-[13px] md:text-sm text-text-secondary leading-relaxed mb-4 md:mb-5 font-light">
           {data.description}
         </p>
 
         {/* Achievements */}
-        <ul className="space-y-2.5">
+        <ul className="space-y-2 md:space-y-2.5">
           {data.achievements.map((item, i) => (
-            <li key={i} className="flex items-start gap-2.5">
+            <li key={i} className="flex items-start gap-2 md:gap-2.5">
               <svg
                 className="w-3 h-3 text-accent shrink-0 mt-[3px]"
                 viewBox="0 0 12 12"
@@ -114,7 +112,7 @@ const JourneyCard = memo(function JourneyCard({ data, isLeft }) {
                   strokeLinejoin="round"
                 />
               </svg>
-              <span className="text-[13px] text-text-secondary leading-relaxed font-light">
+              <span className="text-[12px] md:text-[13px] text-text-secondary leading-relaxed font-light">
                 {item}
               </span>
             </li>
