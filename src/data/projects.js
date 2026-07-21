@@ -6,11 +6,20 @@ export const projects = [
     category: "Full-Stack MERN Application",
     shortDescription:
       "A production-ready online bookstore built using the MERN stack, featuring secure authentication, role-based access control, inventory management, and order processing.",
+
     detailedDescription:
       "BookStore is a complete full-stack e-commerce application that allows users to browse books, search by title or author, manage their shopping experience, and securely authenticate using JWT. Administrators have access to a dedicated dashboard for inventory management, book uploads, and order administration. The application follows clean architecture principles with reusable React components and RESTful backend APIs.",
+
     technologies: [
-      "React", "Node.js", "Express.js", "MongoDB", "JWT Authentication", "Tailwind CSS", "REST API"
+      "React",
+      "Node.js",
+      "Express.js",
+      "MongoDB",
+      "JWT Authentication",
+      "Tailwind CSS",
+      "REST API",
     ],
+
     features: [
       "User Authentication & Authorization",
       "Role-Based Access Control",
@@ -21,88 +30,117 @@ export const projects = [
       "Responsive UI",
       "RESTful API Architecture",
     ],
+
     architecture: {
       frontend: "React",
       backend: "Node.js + Express",
       database: "MongoDB",
       auth: "JWT",
     },
+
     image: "/assets/projects/bookstore.png",
     live: "https://bookstore-eweb.vercel.app/",
-  github: "https://github.com/harshal-borse26/Book_Store",
-  featured: true,
+    github: "https://github.com/harshal-borse26/Book_Store",
+    featured: true,
   },
+
   {
-    id: "ecotrack",
-    title: "EcoTrack",
-    status: "COMPLETED",
-    category: "Full-Stack Civic Issue Reporting & Resolution System",
+    id: "ecoaudit-ai",
+    title: "EcoAudit AI",
+    status: "IN PROGRESS",
+    category: "AI-Powered Carbon Footprint Management Platform",
+
     shortDescription:
-      "A civic issue reporting platform that enables citizens to report public infrastructure problems while allowing government authorities to efficiently manage, assign, and resolve complaints.",
+      "An AI-powered platform that digitizes utility bills, extracts consumption data using OCR, calculates carbon emissions, and generates analytics dashboards for companies.",
+
     detailedDescription:
-      "EcoTrack is a full-stack web application designed to bridge the communication gap between citizens and local authorities. Users can report issues such as potholes, garbage accumulation, broken streetlights, water leakage, road damage, and illegal dumping by submitting descriptions, images, and locations. Government authorities can monitor reports through an administrative dashboard, assign issues to departments, update complaint statuses, and track overall resolution progress.",
+      "EcoAudit AI is an enterprise-focused sustainability platform designed to help organizations monitor and reduce their environmental impact. Companies can securely upload electricity, water, and fuel bills, where AI-powered OCR extracts key information automatically. The platform calculates estimated carbon emissions, generates analytical reports, provides company-wise and factory-wise insights, and helps organizations track sustainability metrics through an interactive dashboard.",
+
     technologies: [
-      "React", "Node.js", "Express.js", "MongoDB", "JWT Authentication", "Google Maps API", "Cloudinary"
+      "React",
+      "Node.js",
+      "Express.js",
+      "MySQL",
+      "Prisma ORM",
+      "JWT Authentication",
+      "OCR",
+      "AWS S3",
     ],
+
     features: [
-      "Secure User Authentication",
-      "Complaint Registration",
-      "Image Upload Support",
-      "Location-Based Reporting",
-      "Complaint Tracking",
-      "Status Updates",
-      "Authority Dashboard",
-      "Department Management",
-      "Search & Filtering",
-      "Analytics Dashboard",
+      "Company Authentication",
+      "Role-Based Access Control",
+      "AI Bill Analysis",
+      "OCR Data Extraction",
+      "Carbon Emission Calculation",
+      "Monthly Sustainability Reports",
+      "Factory-wise Analytics",
+      "Interactive Dashboard",
+      "PDF Report Generation",
+      "Secure File Upload",
     ],
+
     architecture: {
       frontend: "React",
-      backend: "Express.js",
-      database: "MongoDB",
-      auth: "JWT",
-      maps: "Google Maps API",
-      storage: "Cloudinary",
+      backend: "Node.js + Express",
+      database: "MySQL",
+      orm: "Prisma",
+      ai: "Gemini AI + OCR",
+      storage: "AWS S3",
     },
-    image: "/assets/projects/ecotrack.png",
+
+    image: "/assets/projects/ecoaudit.png",
     live: "#",
-    github: "#",
-    featured: false,
+    github: "https://github.com/harshal-borse26/ecoaudit-ai",
+    featured: true,
   },
+
   {
-    id: "kidtales-ai",
-    title: "KidTales AI",
+    id: "facial-emotion-detection",
+    title: "Facial Emotion Detection",
     status: "LIVE",
-    category: "AWS Serverless Cloud Application",
+    category: "AWS Serverless Computer Vision Application",
+
     shortDescription:
-      "A serverless storytelling platform that converts uploaded text stories into narrated audio using AWS cloud services. Built with a scalable event-driven architecture and a single AWS Lambda function.",
+      "A serverless AI application that detects human emotions from uploaded images using Amazon Rekognition and a fully event-driven AWS architecture.",
+
     detailedDescription:
-      "KidTales AI is a cloud-native storytelling application developed using AWS serverless technologies. Teachers can upload story files through the web application, which are securely stored in Amazon S3 using pre-signed URLs. A single AWS Lambda function is triggered automatically to process the uploaded story, generate speech using Amazon Polly, store the generated MP3 back into S3, and save metadata in DynamoDB.",
+      "Facial Emotion Detection is an AWS cloud-native application that allows users to upload facial images and receive AI-based emotion analysis in real time. Images are securely uploaded to Amazon S3, processed by AWS Lambda, analyzed using Amazon Rekognition, and the detected emotions are returned through API Gateway. The project demonstrates a scalable serverless architecture with secure cloud storage, event-driven processing, and RESTful APIs.",
+
     technologies: [
-      "AWS Lambda", "Amazon S3", "Amazon API Gateway", "Amazon Polly", "Amazon DynamoDB", "React", "Node.js"
+      "AWS Lambda",
+      "Amazon Rekognition",
+      "Amazon S3",
+      "API Gateway",
+      "Python",
+      "JavaScript",
+      "HTML",
+      "CSS",
     ],
+
     features: [
-      "Text File Upload",
-      "Secure Pre-Signed URL Generation",
-      "Automatic S3 Event Trigger",
-      "Text-to-Speech Conversion",
-      "MP3 Generation",
-      "Metadata Storage",
+      "Image Upload",
+      "Emotion Detection",
+      "Amazon Rekognition Integration",
       "Serverless Architecture",
-      "Event-Driven Workflow",
-      "Cloud-Based Processing",
+      "REST API",
+      "Real-Time Analysis",
+      "Cloud Storage",
+      "Responsive Interface",
+      "AWS Cloud Deployment",
     ],
+
     architecture: {
-      frontend: "React",
-      api: "API Gateway",
+      frontend: "HTML + CSS + JavaScript",
+      api: "Amazon API Gateway",
       compute: "AWS Lambda",
+      ai: "Amazon Rekognition",
       storage: "Amazon S3",
-      database: "DynamoDB",
-      tts: "Amazon Polly",
     },
-    image: "/assets/projects/kidtales.png",
+
+    image: "/assets/projects/facial-emotion.png",
     live: "#",
-    github: "#",
+    github: "https://github.com/harshal-borse26/facial-emotion-detection",
     featured: false,
   },
 ];
