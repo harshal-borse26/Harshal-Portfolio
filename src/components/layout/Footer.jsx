@@ -13,12 +13,12 @@ export default function Footer() {
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
   return (
-    <footer className="border-t border-border-primary py-8 md:py-10 px-5 md:px-8 lg:px-6">
+    <footer className="border-t border-border-primary py-10 md:py-12 px-6 md:px-10 lg:px-12 bg-bg-primary/80 backdrop-blur-sm">
       <div className="max-w-7xl mx-auto">
-        {/* Mobile layout: stacked centered */}
+        {/* Layout: stacked centered on mobile, space-between on desktop */}
         <div className="flex flex-col items-center gap-6 md:flex-row md:items-center md:justify-between">
           {/* Copyright */}
-          <p className="text-text-muted text-xs font-body uppercase tracking-widest text-center md:text-left">
+          <p className="text-text-muted text-xs font-body uppercase tracking-[0.2em] text-center md:text-left">
             © {new Date().getFullYear()} Harshal Borse
           </p>
 
@@ -27,31 +27,45 @@ export default function Footer() {
             {socialLinks.map((link) => (
               <motion.a
                 key={link.label}
-                whileHover={{ y: -2, color: "#B15A2B" }}
+                whileHover={{
+                  y: -3,
+                  rotate: 5,
+                  color: "#B15A2B",
+                }}
+                transition={{ type: "spring", stiffness: 300, damping: 15 }}
                 href={link.href}
                 target={link.external ? "_blank" : undefined}
                 rel={link.external ? "noopener noreferrer" : undefined}
                 aria-label={link.label}
-                className="text-text-muted hover:text-text-primary transition-colors p-1 touch-manipulation"
+                className="text-text-muted hover:text-accent transition-colors p-2 touch-manipulation relative group"
               >
-                <link.icon size={18} />
+                {/* Glow dot on hover */}
+                <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1 h-1 bg-accent rounded-full scale-0 group-hover:scale-100 transition-transform duration-300" />
+                <link.icon size={20} className="relative z-10" />
               </motion.a>
             ))}
 
             {/* Back to top */}
             <motion.button
-              whileHover={{ scale: 1.1, backgroundColor: "rgba(255,255,255,0.05)" }}
+              whileHover={{
+                y: -4,
+                borderColor: "#B15A2B",
+                boxShadow: "0 0 15px rgba(177,90,43,0.35)",
+              }}
+              whileTap={{ scale: 0.95 }}
               onClick={scrollToTop}
               aria-label="Back to top"
-              className="ml-2 p-2 rounded-full border border-border-primary text-text-muted hover:text-white transition-colors touch-manipulation min-w-[36px] min-h-[36px] flex items-center justify-center"
+              className="ml-3 p-3 rounded-full border border-border-primary bg-bg-card/50 text-text-muted hover:text-text-primary transition-all duration-300 touch-manipulation min-w-[42px] min-h-[42px] flex items-center justify-center relative overflow-hidden group"
             >
-              <FiArrowUp size={14} />
+              {/* Ripple overlay element */}
+              <span className="absolute inset-0 bg-accent/5 scale-0 group-hover:scale-100 rounded-full transition-transform duration-300 ease-out" />
+              <FiArrowUp size={16} className="relative z-10 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-110" />
             </motion.button>
           </div>
         </div>
 
         {/* Built with line on mobile */}
-        <p className="mt-5 text-center text-[10px] text-text-muted font-body md:hidden tracking-widest">
+        <p className="mt-6 text-center text-[10px] text-text-muted font-body md:hidden tracking-[0.2em] uppercase">
           Built with React · Framer Motion · Tailwind CSS
         </p>
       </div>
