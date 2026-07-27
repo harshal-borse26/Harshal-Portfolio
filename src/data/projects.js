@@ -90,7 +90,7 @@ export const projects = [
     },
 
     image: "/assets/projects/ecoaudit.png",
-    live: "#",
+    live: "https://ecoauditgo.vercel.app/",
     github: "https://github.com/harshal-borse26/ecoaudit-ai",
     featured: true,
   },
@@ -139,7 +139,7 @@ export const projects = [
     },
 
     image: "/assets/projects/facial-emotion.png",
-    live: "#",
+    live: "https://github.com/harshal-borse26/facial-emotion-detection",
     github: "https://github.com/harshal-borse26/facial-emotion-detection",
     featured: false,
   },
