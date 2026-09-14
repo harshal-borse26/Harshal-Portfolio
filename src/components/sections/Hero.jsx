@@ -1,11 +1,10 @@
 import { useState, useEffect } from "react";
 import { motion, useAnimation } from "framer-motion";
-import HeroWorkspace from "./HeroWorkspace";
+import HeroRacingBackground from "./HeroRacingBackground";
 import ScrollIndicator from "../ui/ScrollIndicator";
 
-// Per-character animation helper
+// ─── Per-character typewrite animation ────────────────────────────────────────
 function TypewriteText({ text, delay, className }) {
-  const controls = useAnimation();
   const [started, setStarted] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => setStarted(true), delay * 1000);
@@ -18,7 +17,7 @@ function TypewriteText({ text, delay, className }) {
         <motion.span
           key={i}
           variants={{
-            hidden: { opacity: 0, y: 30 },
+            hidden:  { opacity: 0, y: 30 },
             visible: { opacity: 1, y: 0 },
           }}
           transition={{ duration: 0.5, delay: i * 0.05 }}
@@ -30,7 +29,7 @@ function TypewriteText({ text, delay, className }) {
   );
 }
 
-// Mobile-only name animation (faster, simpler)
+// ─── Mobile-only name animation (faster, simpler) ─────────────────────────────
 function MobileTypewriteText({ text, delay, className }) {
   const [started, setStarted] = useState(false);
   useEffect(() => {
@@ -49,16 +48,12 @@ function MobileTypewriteText({ text, delay, className }) {
   );
 }
 
+// ─── Hero ────────────────────────────────────────────────────────────────────
 export default function Hero() {
   const [showContent, setShowContent] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     setShowContent(true);
-    const checkMobile = () => setIsMobile(window.innerWidth < 1024);
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
   const scrollToSection = (id) => {
@@ -67,13 +62,38 @@ export default function Hero() {
 
   return (
     <section id="home" className="relative min-h-screen flex items-center overflow-hidden">
-      {/* Background grain */}
-      <div className="absolute inset-0 bg-[url('/assets/noise.jpg')] opacity-[0.03] pointer-events-none" />
+
+      {/* ── Layer 0: Grain texture ── */}
+      <div className="absolute inset-0 bg-[url('/assets/noise.jpg')] opacity-[0.035] pointer-events-none" style={{ zIndex: 0 }} />
+
+      {/* ── Layer 1: Racing background (canvas) ── */}
+      <HeroRacingBackground />
+
+      {/* ── Layer 2: Desktop left-side darkening for typography clarity ── */}
+      {/* On mobile the canvas atmosphere handles protection so we only apply
+           the strong gradient on desktop (lg+) to avoid blacking out the track. */}
+      <div
+        className="absolute inset-0 pointer-events-none hidden lg:block"
+        style={{
+          background: "linear-gradient(to right, rgba(5,5,5,0.92) 0%, rgba(5,5,5,0.72) 38%, rgba(5,5,5,0.10) 62%, rgba(5,5,5,0) 100%)",
+          zIndex: 2,
+        }}
+      />
+      {/* Mobile/tablet: lighter gradient covering only the left 55% */}
+      <div
+        className="absolute inset-0 pointer-events-none lg:hidden"
+        style={{
+          background: "linear-gradient(to right, rgba(5,5,5,0.94) 0%, rgba(5,5,5,0.88) 30%, rgba(5,5,5,0.50) 55%, rgba(5,5,5,0) 70%)",
+          zIndex: 2,
+        }}
+      />
 
       {/* ── DESKTOP LAYOUT (lg+) ── */}
-      <div className="hidden lg:grid relative z-10 w-full max-w-7xl mx-auto px-10 xl:px-16 gap-0 items-center"
-           style={{ gridTemplateColumns: "45fr 55fr", minHeight: "100vh" }}>
-        {/* LEFT – Typography */}
+      <div
+        className="hidden lg:grid relative w-full max-w-7xl mx-auto px-10 xl:px-16 gap-0 items-center"
+        style={{ gridTemplateColumns: "45fr 55fr", minHeight: "100vh", zIndex: 10 }}
+      >
+        {/* LEFT – Typography (unchanged) */}
         <div className="space-y-8 py-24">
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -139,14 +159,13 @@ export default function Hero() {
           </motion.div>
         </div>
 
-        {/* RIGHT – Floating tech ecosystem */}
-        <div className="relative pt-16" style={{ minHeight: "100vh" }}>
-          <HeroWorkspace />
-        </div>
+        {/* RIGHT – empty (racing background fills this space) */}
+        <div />
       </div>
 
       {/* ── MOBILE / TABLET LAYOUT (below lg) ── */}
-      <div className="lg:hidden relative z-10 w-full flex flex-col items-center justify-center min-h-screen px-5 md:px-8 pt-24 pb-16 text-center">
+      <div className="lg:hidden relative w-full flex flex-col items-center justify-center min-h-screen px-5 md:px-8 pt-24 pb-16 text-center" style={{ zIndex: 10 }}>
+
         {/* Role badge */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
@@ -156,11 +175,11 @@ export default function Hero() {
         >
           <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
           <span className="text-[11px] uppercase tracking-[0.25em] text-text-muted font-nav">
-            MERN Stack & Cloud Engineer
+            MERN Stack &amp; Cloud Engineer
           </span>
         </motion.div>
 
-        {/* Name – mobile optimized */}
+        {/* Name */}
         <div className="mb-6">
           <MobileTypewriteText
             text="HARSHAL"
@@ -192,7 +211,7 @@ export default function Hero() {
           Designing scalable web applications and cloud‑native solutions with robust architecture.
         </motion.p>
 
-        {/* CTA Buttons – stacked, full-width on mobile */}
+        {/* CTA Buttons */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -213,7 +232,7 @@ export default function Hero() {
           </button>
         </motion.div>
 
-        {/* Minimal tech stack chips */}
+        {/* Tech chips */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
