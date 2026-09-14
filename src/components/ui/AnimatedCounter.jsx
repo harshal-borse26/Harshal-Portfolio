@@ -12,7 +12,7 @@ export default function AnimatedCounter({ value, label, inView }) {
   }, [inView, value]);
 
   useEffect(() => {
-    const unsubscribe = springValue.onChange((val) => setDisplayValue(Math.round(val)));
+    const unsubscribe = springValue.on("change", (val) => setDisplayValue(Math.round(val)));
     return unsubscribe;
   }, [springValue]);
 
