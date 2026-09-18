@@ -19,24 +19,24 @@ import { useEffect, useRef, useState, useCallback } from "react";
 
 // ─── Palette ──────────────────────────────────────────────────────────────────
 const C = {
-  bg:        "#050505",
-  orange:    "#B15A2B",
+  bg: "#050505",
+  orange: "#B15A2B",
   orangeHex: "177,90,43",
-  carBody:   "#141419",
-  carUpper:  "#22222c",
-  carLower:  "#0a0a0e",
-  carHalo:   "#3a3a48",
-  carVisor:  "#d8d8e4",
+  carBody: "#141419",
+  carUpper: "#22222c",
+  carLower: "#0a0a0e",
+  carHalo: "#3a3a48",
+  carVisor: "#d8d8e4",
   carAccent: "#B15A2B",
-  carTire:   "#111116",
-  carRim:    "#1b1b24",
+  carTire: "#111116",
+  carRim: "#1b1b24",
 };
 
 
 // ─── Track Geometry ───────────────────────────────────────────────────────────
 function buildTrack(W, H) {
-  const isMobile        = W < 768;
-  const isTablet        = W >= 768 && W < 1024;
+  const isMobile = W < 768;
+  const isTablet = W >= 768 && W < 1024;
   const isCenteredLayout = W < 1024; // Hero switches to centered layout at lg
   const steps = 90;
 
@@ -48,17 +48,17 @@ function buildTrack(W, H) {
     vpX = W * 0.65;
     vpY = -H * 0.02;         // slightly past top — no polygon cap
     fgY = H * 1.06;
-    maxSweepLeft  = W * 0.08;
+    maxSweepLeft = W * 0.08;
     maxSweepRight = W * 0.22;
-    hwFactor      = 0.28;
+    hwFactor = 0.28;
   } else if (isTablet) {
     // ── TABLET: moderate right-side sweep ──
     vpX = W * 0.74;
     vpY = H * 0.03;
     fgY = H * 1.06;
-    maxSweepLeft  = W * 0.06;
+    maxSweepLeft = W * 0.06;
     maxSweepRight = W * 0.16;
-    hwFactor      = 0.20;
+    hwFactor = 0.20;
   } else {
     // ── MOBILE: purpose-built right/lower-right circuit composition ──
     //
@@ -71,13 +71,13 @@ function buildTrack(W, H) {
     vpX = W * 0.76;
     vpY = H * 0.08;
     fgY = H * 1.06;
-    maxSweepLeft  = W * 0.06;
+    maxSweepLeft = W * 0.06;
     maxSweepRight = W * 0.18;
-    hwFactor      = 0.26;
+    hwFactor = 0.26;
   }
 
-  const left   = [];
-  const right  = [];
+  const left = [];
+  const right = [];
   const center = [];
 
   for (let i = 0; i <= steps; i++) {
@@ -100,9 +100,9 @@ function buildTrack(W, H) {
     // Subtle banking tilt through the curve
     const banking = Math.sin(s * Math.PI) * 0.03 * hw;
 
-    center.push({ x: cx,      y: cy,          t: s });
-    left.push(  { x: cx - hw, y: cy + banking, t: s });
-    right.push( { x: cx + hw, y: cy - banking, t: s });
+    center.push({ x: cx, y: cy, t: s });
+    left.push({ x: cx - hw, y: cy + banking, t: s });
+    right.push({ x: cx + hw, y: cy - banking, t: s });
   }
 
   return { left, right, center, vpX, vpY, isMobile, isTablet, isCenteredLayout };
@@ -114,9 +114,9 @@ function sampleCar(p, center, isMobile) {
   const n = center.length - 1;
   const trackIdx = (1.0 - p) * n;
   const idx = Math.max(0, Math.min(Math.floor(trackIdx), n - 1));
-  const f   = trackIdx - idx;
-  const a   = center[idx];
-  const b   = center[Math.min(idx + 1, n)];
+  const f = trackIdx - idx;
+  const a = center[idx];
+  const b = center[Math.min(idx + 1, n)];
 
   const x = a.x + (b.x - a.x) * f;
   const y = a.y + (b.y - a.y) * f;
@@ -128,7 +128,7 @@ function sampleCar(p, center, isMobile) {
   const angle = Math.atan2(center[fi].y - center[bi].y, center[fi].x - center[bi].x);
 
   // Perspective scale: foreground large, horizon tiny
-  const scaleBase  = isMobile ? 0.20 : 0.28;
+  const scaleBase = isMobile ? 0.20 : 0.28;
   const scaleMulti = isMobile ? 0.44 : 0.68;
   const scale = scaleBase + scaleMulti * Math.pow(s, 1.35);
 
@@ -142,10 +142,10 @@ function sampleCar(p, center, isMobile) {
 function drawDistantHaze(ctx, W, H, vpX, vpY, isMobile) {
   const hazeR = W * (isMobile ? 0.28 : 0.38);
   const safeY = Math.max(10, vpY);
-  const haze  = ctx.createRadialGradient(vpX, safeY, 0, vpX, safeY, hazeR);
-  haze.addColorStop(0,    "rgba(177, 90, 43, 0.055)");
+  const haze = ctx.createRadialGradient(vpX, safeY, 0, vpX, safeY, hazeR);
+  haze.addColorStop(0, "rgba(177, 90, 43, 0.055)");
   haze.addColorStop(0.35, "rgba(177, 90, 43, 0.015)");
-  haze.addColorStop(1,    "rgba(5, 5, 5, 0)");
+  haze.addColorStop(1, "rgba(5, 5, 5, 0)");
 
   ctx.save();
   ctx.fillStyle = haze;
@@ -171,12 +171,12 @@ function drawGrandstand(ctx, right, W, H, vpX, vpY, isMobile, isTablet, elapsed)
   // Use 18 evenly spaced samples. The stand sits to the RIGHT of the right edge.
   // lateralOff uses pow(s, 0.65) for a tighter, more natural perspective follow.
   const SAMPLES = 18;
-  const step    = Math.floor(n / SAMPLES);
-  const pts     = [];
+  const step = Math.floor(n / SAMPLES);
+  const pts = [];
   for (let k = 0; k <= SAMPLES; k++) {
     const idx = Math.min(k * step, n - 1);
-    const rp  = right[idx];
-    const s   = rp.t;
+    const rp = right[idx];
+    const s = rp.t;
     const lateralOff = W * (isTablet ? 0.072 : 0.10) * Math.pow(s, 0.65);
     pts.push({ x: rp.x + lateralOff, y: rp.y, s });
   }
@@ -184,25 +184,31 @@ function drawGrandstand(ctx, right, W, H, vpX, vpY, isMobile, isTablet, elapsed)
   // ── Draw 3 structured depth layers ──
   // DISTANT: horizon → s≈0.42, faint silhouette
   _drawStandTiers(ctx, pts, H,
-    { minS: 0.06, maxS: 0.42, tiers: isTablet ? 2 : 3,
+    {
+      minS: 0.06, maxS: 0.42, tiers: isTablet ? 2 : 3,
       tierH: isTablet ? 0.032 : 0.040, baseAlpha: 0.22,
       bodyDark: 'rgba(14,14,20,1)', bodyLight: 'rgba(20,20,28,1)',
-      roofColor: 'rgba(24,24,32,1)', cols: isTablet ? 3 : 4 });
+      roofColor: 'rgba(24,24,32,1)', cols: isTablet ? 3 : 4
+    });
 
   // MID: s≈0.28→0.74, clearer structure
   _drawStandTiers(ctx, pts, H,
-    { minS: 0.28, maxS: 0.74, tiers: isTablet ? 3 : 4,
+    {
+      minS: 0.28, maxS: 0.74, tiers: isTablet ? 3 : 4,
       tierH: isTablet ? 0.046 : 0.056, baseAlpha: 0.38,
       bodyDark: 'rgba(18,18,26,1)', bodyLight: 'rgba(26,26,36,1)',
-      roofColor: 'rgba(30,30,42,1)', cols: isTablet ? 4 : 6 });
+      roofColor: 'rgba(30,30,42,1)', cols: isTablet ? 4 : 6
+    });
 
   // NEAR: s≈0.52→0.90, most readable
   if (!isTablet) {
     _drawStandTiers(ctx, pts, H,
-      { minS: 0.52, maxS: 0.90, tiers: 4,
+      {
+        minS: 0.52, maxS: 0.90, tiers: 4,
         tierH: 0.064, baseAlpha: 0.52,
         bodyDark: 'rgba(20,20,30,1)', bodyLight: 'rgba(30,30,44,1)',
-        roofColor: 'rgba(34,34,48,1)', cols: 7 });
+        roofColor: 'rgba(34,34,48,1)', cols: 7
+      });
   }
 }
 
@@ -216,9 +222,9 @@ function _drawStandTiers(ctx, pts, H, { minS, maxS, tiers, tierH, baseAlpha, bod
     const p0 = band[k - 1], p1 = band[k];
     const blockH0 = H * tierH * Math.pow(p0.s, 0.68);
     const blockH1 = H * tierH * Math.pow(p1.s, 0.68);
-    const fadeIn  = Math.min(1, (p0.s - minS) / 0.10);
+    const fadeIn = Math.min(1, (p0.s - minS) / 0.10);
     const fadeOut = Math.min(1, (maxS - p0.s) / 0.10);
-    const fade    = Math.min(fadeIn, fadeOut);
+    const fade = Math.min(fadeIn, fadeOut);
 
     for (let t = 0; t < tiers; t++) {
       const f0 = t / tiers, f1 = (t + 1) / tiers;
@@ -242,8 +248,8 @@ function _drawStandTiers(ctx, pts, H, { minS, maxS, tiers, tierH, baseAlpha, bod
     ctx.fillStyle = roofColor;
     ctx.globalAlpha = baseAlpha * fade * 0.85;
     ctx.beginPath();
-    ctx.moveTo(p0.x,             p0.y - blockH0);
-    ctx.lineTo(p1.x,             p1.y - blockH1);
+    ctx.moveTo(p0.x, p0.y - blockH0);
+    ctx.lineTo(p1.x, p1.y - blockH1);
     ctx.lineTo(p1.x + rH1 * overhang, p1.y - blockH1 - rH1);
     ctx.lineTo(p0.x + rH0 * overhang, p0.y - blockH0 - rH0);
     ctx.closePath();
@@ -251,7 +257,7 @@ function _drawStandTiers(ctx, pts, H, { minS, maxS, tiers, tierH, baseAlpha, bod
 
     // ── Railing: thin bright line at seating top ──
     ctx.strokeStyle = 'rgba(72,72,90,1)';
-    ctx.lineWidth   = Math.max(0.5, 1.1 * p0.s);
+    ctx.lineWidth = Math.max(0.5, 1.1 * p0.s);
     ctx.globalAlpha = baseAlpha * fade * 0.55;
     ctx.beginPath();
     ctx.moveTo(p0.x, p0.y - blockH0);
@@ -262,11 +268,11 @@ function _drawStandTiers(ctx, pts, H, { minS, maxS, tiers, tierH, baseAlpha, bod
   // ── Vertical support columns ──
   const stride = Math.max(1, Math.floor(band.length / cols));
   for (let k = 0; k < band.length; k += stride) {
-    const p    = band[k];
+    const p = band[k];
     const colH = H * tierH * tiers * Math.pow(p.s, 0.68);
     const colW = Math.max(0.8, 2.2 * p.s);
     const fade = Math.min(1, (p.s - minS) / 0.10) * Math.min(1, (maxS - p.s) / 0.10);
-    ctx.fillStyle   = 'rgba(32,32,46,1)';
+    ctx.fillStyle = 'rgba(32,32,46,1)';
     ctx.globalAlpha = baseAlpha * 0.55 * fade;
     ctx.fillRect(p.x - colW * 0.5, p.y - colH, colW, colH);
   }
@@ -274,13 +280,13 @@ function _drawStandTiers(ctx, pts, H, { minS, maxS, tiers, tierH, baseAlpha, bod
 
 // Mobile: single thin layer, very low opacity, pushed well right
 function _drawGrandstandMobile(ctx, right, W, H) {
-  const n    = right.length;
+  const n = right.length;
   const step = Math.floor(n / 12);
   for (let k = 1; k <= 12; k++) {
-    const i0  = Math.min((k - 1) * step, n - 1);
-    const i1  = Math.min(k * step, n - 1);
-    const r0  = right[i0], r1 = right[i1];
-    const s   = r0.t;
+    const i0 = Math.min((k - 1) * step, n - 1);
+    const i1 = Math.min(k * step, n - 1);
+    const r0 = right[i0], r1 = right[i1];
+    const s = r0.t;
     if (s < 0.18 || s > 0.82) continue;
     const latOff = W * 0.045 * Math.pow(s, 0.70);
     const x0 = r0.x + latOff, y0 = r0.y;
@@ -307,22 +313,22 @@ function drawTracksideBarrier(ctx, right, W, H, vpX, isMobile, isTablet) {
   const n = right.length;
   if (n < 2) return;
 
-  const barrierH   = isMobile ? 0.013 : 0.018;   // slightly taller for visibility
-  const capH       = isMobile ? 0.004 : 0.006;
+  const barrierH = isMobile ? 0.013 : 0.018;   // slightly taller for visibility
+  const capH = isMobile ? 0.004 : 0.006;
   const lateralGap = W * (isMobile ? 0.006 : isTablet ? 0.010 : 0.013);
-  const minS       = isMobile ? 0.16 : 0.10;
+  const minS = isMobile ? 0.16 : 0.10;
 
   for (let i = 1; i < n; i++) {
     const r0 = right[i - 1], r1 = right[i];
     const s0 = r0.t, s1 = r1.t;
     if (s0 < minS) continue;
 
-    const h0  = H * barrierH * Math.pow(s0, 0.72);
-    const h1  = H * barrierH * Math.pow(s1, 0.72);
-    const c0  = H * capH     * Math.pow(s0, 0.72);
-    const c1  = H * capH     * Math.pow(s1, 0.72);
-    const lg0 = lateralGap   * Math.pow(s0, 0.58);
-    const lg1 = lateralGap   * Math.pow(s1, 0.58);
+    const h0 = H * barrierH * Math.pow(s0, 0.72);
+    const h1 = H * barrierH * Math.pow(s1, 0.72);
+    const c0 = H * capH * Math.pow(s0, 0.72);
+    const c1 = H * capH * Math.pow(s1, 0.72);
+    const lg0 = lateralGap * Math.pow(s0, 0.58);
+    const lg1 = lateralGap * Math.pow(s1, 0.58);
     const fade = Math.min(1, (s0 - minS) / 0.09);
 
     const x0 = r0.x + lg0, y0 = r0.y;
@@ -332,7 +338,7 @@ function drawTracksideBarrier(ctx, right, W, H, vpX, isMobile, isTablet) {
 
     // ── Concrete body ──
     ctx.globalAlpha = (0.58 + 0.28 * s0) * fade;
-    ctx.fillStyle   = '#0c0c14';
+    ctx.fillStyle = '#0c0c14';
     ctx.beginPath();
     ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
     ctx.lineTo(x1, y1 - h1); ctx.lineTo(x0, y0 - h0);
@@ -340,17 +346,17 @@ function drawTracksideBarrier(ctx, right, W, H, vpX, isMobile, isTablet) {
     ctx.fill();
 
     // ── Graphite top cap ──
-    ctx.fillStyle   = '#1c1c2a';
+    ctx.fillStyle = '#1c1c2a';
     ctx.globalAlpha = 0.50 * fade;
     ctx.beginPath();
     ctx.moveTo(x0, y0 - h0 + c0); ctx.lineTo(x1, y1 - h1 + c1);
-    ctx.lineTo(x1, y1 - h1);      ctx.lineTo(x0, y0 - h0);
+    ctx.lineTo(x1, y1 - h1); ctx.lineTo(x0, y0 - h0);
     ctx.closePath();
     ctx.fill();
 
     // ── Top rail line (thin bright edge) ──
     ctx.strokeStyle = 'rgba(80,80,100,0.60)';
-    ctx.lineWidth   = Math.max(0.5, 0.9 * s0);
+    ctx.lineWidth = Math.max(0.5, 0.9 * s0);
     ctx.globalAlpha = 0.40 * fade;
     ctx.beginPath();
     ctx.moveTo(x0, y0 - h0); ctx.lineTo(x1, y1 - h1);
@@ -358,7 +364,7 @@ function drawTracksideBarrier(ctx, right, W, H, vpX, isMobile, isTablet) {
 
     // ── Sparse orange reflective segments ──
     if (i % 6 < 2) {
-      ctx.fillStyle   = `rgba(${C.orangeHex},1)`;
+      ctx.fillStyle = `rgba(${C.orangeHex},1)`;
       ctx.globalAlpha = (0.30 + 0.22 * s0) * fade;
       ctx.beginPath();
       ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
@@ -383,20 +389,20 @@ function drawStadiumLights(ctx, right, W, H, vpX, vpY, isMobile, isTablet, elaps
   const POS_D = [0.20, 0.36, 0.56, 0.76];
   const POS_T = [0.26, 0.50, 0.74];
   const POS_M = [0.42];       // mobile: just one subtle light
-  const positions    = isMobile ? POS_M : isTablet ? POS_T : POS_D;
+  const positions = isMobile ? POS_M : isTablet ? POS_T : POS_D;
 
   // How far right of the right track edge the tower sits
   const LAT = isMobile ? 0.075 : isTablet ? 0.095 : 0.130;
 
   positions.forEach((normS, idx) => {
     const rIdx = Math.min(Math.round(normS * (n - 1)), n - 1);
-    const rp   = right[rIdx];
-    const s    = rp.t;
+    const rp = right[rIdx];
+    const s = rp.t;
     if (s < 0.14) return;
 
     const latOff = W * LAT * Math.pow(s, 0.68);
-    const bx     = rp.x + latOff;   // base X
-    const by     = rp.y;             // base Y (ground level at this depth)
+    const bx = rp.x + latOff;   // base X
+    const by = rp.y;             // base Y (ground level at this depth)
 
     // Perspective-scaled tower height — tallest in foreground
     const tH = H * (isMobile ? 0.10 : isTablet ? 0.13 : 0.17) * Math.pow(s, 0.60);
@@ -407,12 +413,12 @@ function drawStadiumLights(ctx, right, W, H, vpX, vpY, isMobile, isTablet, elaps
 
     // Lamp arm extends inward (toward track) slightly
     const armLen = Math.max(3, tH * 0.18);
-    const lampX  = px - armLen;   // lamp head toward track
-    const lampY  = py;
+    const lampX = px - armLen;   // lamp head toward track
+    const lampY = py;
 
     // Per-tower slow pulse (completely independent frequencies)
     const pulse = 0.68 + 0.32 * Math.sin(elapsed * 0.00048 + idx * 1.57);
-    const fade  = Math.min(1, (s - 0.14) / 0.10);
+    const fade = Math.min(1, (s - 0.14) / 0.10);
 
     ctx.save();
 
@@ -420,8 +426,8 @@ function drawStadiumLights(ctx, right, W, H, vpX, vpY, isMobile, isTablet, elaps
     const poleW = Math.max(0.7, 1.6 * Math.sqrt(s));
     ctx.globalAlpha = (0.30 + 0.30 * s) * fade;
     ctx.strokeStyle = 'rgba(58,58,76,1)';
-    ctx.lineWidth   = poleW;
-    ctx.lineCap     = 'round';
+    ctx.lineWidth = poleW;
+    ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(bx, by);
     ctx.lineTo(px, py);
@@ -429,7 +435,7 @@ function drawStadiumLights(ctx, right, W, H, vpX, vpY, isMobile, isTablet, elaps
 
     // ── 2. Horizontal lamp arm ──
     ctx.globalAlpha = (0.28 + 0.28 * s) * fade;
-    ctx.lineWidth   = poleW * 0.65;
+    ctx.lineWidth = poleW * 0.65;
     ctx.beginPath();
     ctx.moveTo(px + armLen * 0.25, py);
     ctx.lineTo(lampX, lampY);
@@ -438,17 +444,17 @@ function drawStadiumLights(ctx, right, W, H, vpX, vpY, isMobile, isTablet, elaps
     // ── 3. Lamp head housing (small filled rect) ──
     const headW = Math.max(1.2, 3.5 * Math.sqrt(s));
     const headH = headW * 0.55;
-    ctx.fillStyle   = '#1e1e2c';
+    ctx.fillStyle = '#1e1e2c';
     ctx.globalAlpha = (0.50 + 0.30 * s) * fade;
     ctx.fillRect(lampX - headW, lampY - headH * 0.5, headW * 2, headH);
 
     // ── 4. Warm lamp glow (radial, size scales with depth & pulse) ──
     const glowR = Math.max(2.5, (isMobile ? 10 : isTablet ? 13 : 18) * s * pulse);
-    const glow  = ctx.createRadialGradient(lampX, lampY, 0, lampX, lampY, glowR);
-    glow.addColorStop(0,   `rgba(${C.orangeHex},${(0.62 * pulse).toFixed(3)})`);
+    const glow = ctx.createRadialGradient(lampX, lampY, 0, lampX, lampY, glowR);
+    glow.addColorStop(0, `rgba(${C.orangeHex},${(0.62 * pulse).toFixed(3)})`);
     glow.addColorStop(0.5, `rgba(${C.orangeHex},${(0.18 * pulse).toFixed(3)})`);
-    glow.addColorStop(1,   'rgba(0,0,0,0)');
-    ctx.fillStyle   = glow;
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
     ctx.globalAlpha = s * fade;
     ctx.beginPath();
     ctx.arc(lampX, lampY, glowR, 0, Math.PI * 2);
@@ -456,7 +462,7 @@ function drawStadiumLights(ctx, right, W, H, vpX, vpY, isMobile, isTablet, elaps
 
     // ── 5. Hot white-amber lamp core dot ──
     const coreR = Math.max(0.6, 1.8 * Math.sqrt(s));
-    ctx.fillStyle   = '#ffcf90';
+    ctx.fillStyle = '#ffcf90';
     ctx.globalAlpha = Math.min(1, pulse * s * 1.15) * fade;
     ctx.beginPath();
     ctx.arc(lampX, lampY, coreR, 0, Math.PI * 2);
@@ -464,18 +470,18 @@ function drawStadiumLights(ctx, right, W, H, vpX, vpY, isMobile, isTablet, elaps
 
     // ── 6. Horizontal bloom streak (desktop/tablet only, slow drift) ──
     if (!isMobile && s > 0.22) {
-      const sLen  = Math.max(10, W * 0.038 * Math.pow(s, 0.58));
+      const sLen = Math.max(10, W * 0.038 * Math.pow(s, 0.58));
       const drift = Math.sin(elapsed * 0.00016 + idx * 1.2) * sLen * 0.10;
-      const sa    = 0.072 * pulse * s * fade;
-      const sg    = ctx.createLinearGradient(
+      const sa = 0.072 * pulse * s * fade;
+      const sg = ctx.createLinearGradient(
         lampX - sLen + drift, lampY,
         lampX + sLen * 0.35 + drift, lampY
       );
-      sg.addColorStop(0,    'rgba(0,0,0,0)');
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
       sg.addColorStop(0.38, `rgba(${C.orangeHex},${sa.toFixed(3)})`);
       sg.addColorStop(0.62, `rgba(230,170,110,${(sa * 0.65).toFixed(3)})`);
-      sg.addColorStop(1,    'rgba(0,0,0,0)');
-      ctx.fillStyle   = sg;
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = sg;
       ctx.globalAlpha = 1;
       const sThick = Math.max(0.5, 1.3 * s);
       ctx.fillRect(lampX - sLen + drift, lampY - sThick, sLen * 1.35, sThick * 2);
@@ -484,13 +490,13 @@ function drawStadiumLights(ctx, right, W, H, vpX, vpY, isMobile, isTablet, elaps
     // ── 7. Ground spill cone (soft ellipse beneath tower base) ──
     const spW = W * (isMobile ? 0.032 : 0.050) * Math.pow(s, 0.68);
     const spH = spW * 0.22;
-    const sp  = ctx.createRadialGradient(bx, by, 0, bx, by, spW);
+    const sp = ctx.createRadialGradient(bx, by, 0, bx, by, spW);
     sp.addColorStop(0, `rgba(${C.orangeHex},${(0.05 * pulse * s).toFixed(3)})`);
     sp.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.save();
     ctx.translate(bx, by);
     ctx.scale(1, spH / spW);
-    ctx.fillStyle   = sp;
+    ctx.fillStyle = sp;
     ctx.globalAlpha = fade;
     ctx.beginPath();
     ctx.arc(0, 0, spW, 0, Math.PI * 2);
@@ -517,20 +523,20 @@ function drawTrack(ctx, left, right, center, W, H, vpX, vpY, isMobile) {
 
   // Neutral dark asphalt: transparent at horizon → graphite at foreground
   const g = ctx.createLinearGradient(0, vpY, 0, H + 20);
-  g.addColorStop(0,    "rgba(5, 5, 5, 0)");
+  g.addColorStop(0, "rgba(5, 5, 5, 0)");
   g.addColorStop(0.08, "rgba(8, 8, 10, 0.20)");
   g.addColorStop(0.22, "#0d0d11");
   g.addColorStop(0.55, "#141418");
   g.addColorStop(0.82, "#1a1a20");
-  g.addColorStop(1,    "#22222a");
+  g.addColorStop(1, "#22222a");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H + 20);
 
   // Subtle wet-track longitudinal sheen
   const sheen = ctx.createLinearGradient(W * 0.45, H * 0.45, W * 0.92, H * 0.96);
-  sheen.addColorStop(0,   "rgba(255,255,255,0)");
+  sheen.addColorStop(0, "rgba(255,255,255,0)");
   sheen.addColorStop(0.5, "rgba(255,255,255,0.024)");
-  sheen.addColorStop(1,   "rgba(255,255,255,0)");
+  sheen.addColorStop(1, "rgba(255,255,255,0)");
   ctx.fillStyle = sheen;
   ctx.fillRect(0, 0, W, H);
 
@@ -549,13 +555,13 @@ function drawTrack(ctx, left, right, center, W, H, vpX, vpY, isMobile) {
     [left, right].forEach((edge, ei) => {
       for (let i2 = 1; i2 < n; i2++) {
         const prev = edge[i2 - 1], curr = edge[i2];
-        const s2   = curr.t;
+        const s2 = curr.t;
         if (s2 < 0.15) continue;
         const inset = (ei === 0 ? 1 : -1) * W * 0.028 * Math.pow(s2, 1.6);
         ctx.globalAlpha = 0.12 * Math.pow(s2, 0.8);
         ctx.strokeStyle = '#000000';
-        ctx.lineWidth   = Math.max(1, W * 0.022 * Math.pow(s2, 1.7));
-        ctx.lineCap     = 'round';
+        ctx.lineWidth = Math.max(1, W * 0.022 * Math.pow(s2, 1.7));
+        ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(prev.x + inset, prev.y);
         ctx.lineTo(curr.x + inset, curr.y);
@@ -569,7 +575,7 @@ function drawTrack(ctx, left, right, center, W, H, vpX, vpY, isMobile) {
   for (let i = 1; i < n; i++) {
     const prev = left[i - 1];
     const curr = left[i];
-    const s    = curr.t;
+    const s = curr.t;
     if (s < 0.30 || s > 0.65) continue;
     const kerbW = Math.max(1.8, (isMobile ? 4.5 : 8.0) * Math.pow(s, 1.4));
     ctx.fillStyle = (i % 2 === 0)
@@ -590,15 +596,15 @@ function drawTrack(ctx, left, right, center, W, H, vpX, vpY, isMobile) {
   for (let i = 1; i < n; i++) {
     const prev = left[i - 1];
     const curr = left[i];
-    const s    = curr.t;
+    const s = curr.t;
     if (s < 0.04) continue;
     const fade = Math.min(1, (s - 0.04) / 0.14);
 
     ctx.save();
     ctx.globalAlpha = (0.22 + 0.72 * s) * fade;
     ctx.strokeStyle = `rgba(${C.orangeHex}, 1)`;
-    ctx.lineWidth   = Math.max(0.6, (isMobile ? 2.8 : 3.6) * Math.sqrt(s));
-    ctx.lineCap     = "round";
+    ctx.lineWidth = Math.max(0.6, (isMobile ? 2.8 : 3.6) * Math.sqrt(s));
+    ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(prev.x, prev.y);
     ctx.lineTo(curr.x, curr.y);
@@ -606,7 +612,7 @@ function drawTrack(ctx, left, right, center, W, H, vpX, vpY, isMobile) {
     // Bloom halo in mid-foreground
     if (s > 0.32) {
       ctx.globalAlpha = 0.10 * s * fade;
-      ctx.lineWidth   = (isMobile ? 10 : 14) * s;
+      ctx.lineWidth = (isMobile ? 10 : 14) * s;
       ctx.stroke();
     }
     ctx.restore();
@@ -616,15 +622,15 @@ function drawTrack(ctx, left, right, center, W, H, vpX, vpY, isMobile) {
   for (let i = 1; i < n; i++) {
     const prev = right[i - 1];
     const curr = right[i];
-    const s    = curr.t;
+    const s = curr.t;
     if (s < 0.04) continue;
     const fade = Math.min(1, (s - 0.04) / 0.14);
 
     ctx.save();
     ctx.globalAlpha = (0.10 + 0.36 * s) * fade;
     ctx.strokeStyle = "#a0a0ae";
-    ctx.lineWidth   = Math.max(0.5, (isMobile ? 2.0 : 2.5) * Math.sqrt(s));
-    ctx.lineCap     = "round";
+    ctx.lineWidth = Math.max(0.5, (isMobile ? 2.0 : 2.5) * Math.sqrt(s));
+    ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(prev.x, prev.y);
     ctx.lineTo(curr.x, curr.y);
@@ -636,18 +642,18 @@ function drawTrack(ctx, left, right, center, W, H, vpX, vpY, isMobile) {
   for (let i = 1; i < n; i++) {
     const prev = center[i - 1];
     const curr = center[i];
-    const s    = curr.t;
+    const s = curr.t;
     if (s < 0.10) continue;
     const fade = Math.min(1, (s - 0.10) / 0.15);
     const dash = Math.max(2.0, 26 * Math.pow(s, 1.7));
-    const gap  = Math.max(4.0, 30 * Math.pow(s, 1.7));
+    const gap = Math.max(4.0, 30 * Math.pow(s, 1.7));
 
     ctx.save();
     ctx.globalAlpha = (0.08 + 0.34 * s) * fade;
     ctx.strokeStyle = "#e8e8f0";
-    ctx.lineWidth   = Math.max(0.6, (isMobile ? 1.8 : 2.4) * s);
+    ctx.lineWidth = Math.max(0.6, (isMobile ? 1.8 : 2.4) * s);
     ctx.setLineDash([dash, gap]);
-    ctx.lineCap     = "butt";
+    ctx.lineCap = "butt";
     ctx.beginPath();
     ctx.moveTo(prev.x, prev.y);
     ctx.lineTo(curr.x, curr.y);
@@ -663,18 +669,18 @@ function drawTrackLights(ctx, left, elapsed, isMobile) {
   const stations = isMobile ? [0.30, 0.60, 0.85] : [0.20, 0.38, 0.56, 0.74, 0.90];
 
   stations.forEach((normS, i) => {
-    const idx    = Math.min(Math.floor(normS * (left.length - 1)), left.length - 1);
-    const lp     = left[idx];
-    const s      = lp.t;
+    const idx = Math.min(Math.floor(normS * (left.length - 1)), left.length - 1);
+    const lp = left[idx];
+    const s = lp.t;
     const isApex = (!isMobile && i === 2) || (isMobile && i === 1);
-    const pulse  = 0.72 + 0.28 * Math.sin(elapsed * 0.001 + i * 1.5);
+    const pulse = 0.72 + 0.28 * Math.sin(elapsed * 0.001 + i * 1.5);
 
     ctx.save();
 
     // Mounting post
     const postH = Math.max(2.5, (isMobile ? 10 : 13) * s);
     ctx.strokeStyle = `rgba(125,125,135,${(0.15 + 0.32 * s).toFixed(2)})`;
-    ctx.lineWidth   = Math.max(0.5, 1.3 * s);
+    ctx.lineWidth = Math.max(0.5, 1.3 * s);
     ctx.beginPath();
     ctx.moveTo(lp.x, lp.y);
     ctx.lineTo(lp.x - 2, lp.y - postH);
@@ -700,7 +706,7 @@ function drawTrackLights(ctx, left, elapsed, isMobile) {
     const headY = lp.y - postH;
     const glowR = Math.max(2.5, (isApex ? 22 : 16) * s);
     const coreR = Math.max(0.8, 2.0 * Math.sqrt(s));
-    const rg    = ctx.createRadialGradient(headX, headY, 0, headX, headY, glowR);
+    const rg = ctx.createRadialGradient(headX, headY, 0, headX, headY, glowR);
     rg.addColorStop(0, `rgba(${C.orangeHex},${(pulse * 0.58).toFixed(2)})`);
     rg.addColorStop(1, `rgba(${C.orangeHex},0)`);
 
@@ -741,10 +747,10 @@ function drawReflection(ctx, car) {
 
   // Soft red reflection directly behind the dual rear lights on damp asphalt
   const rg = ctx.createRadialGradient(0, 0, 0, 0, 0, reflW);
-  rg.addColorStop(0,    `rgba(255, 25, 20, ${(alpha * s * 0.32).toFixed(3)})`);
+  rg.addColorStop(0, `rgba(255, 25, 20, ${(alpha * s * 0.32).toFixed(3)})`);
   rg.addColorStop(0.35, `rgba(${C.orangeHex}, ${(alpha * s * 0.10).toFixed(3)})`);
   rg.addColorStop(0.70, `rgba(10, 10, 15, ${(alpha * s * 0.05).toFixed(3)})`);
-  rg.addColorStop(1,    "rgba(0,0,0,0)");
+  rg.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = rg;
   ctx.beginPath();
   ctx.arc(0, 0, reflW, 0, Math.PI * 2);
@@ -776,26 +782,26 @@ function drawCar(ctx, x, y, angle, scale, alpha, s = 0.5) {
   ctx.scale(scale, scale);
 
   // LOD thresholds
-  const isClose    = s > 0.28;  // Suspend wishbones, mirror stalks, diffuser strakes
+  const isClose = s > 0.28;  // Suspend wishbones, mirror stalks, diffuser strakes
   const isDetailed = s > 0.16;  // Keep body fills; at horizon simplify to silhouette
 
   // ── PALETTE ──────────────────────────────────────────────────────────────
-  const BODY_BASE   = '#111118';  // Main body near-black
-  const BODY_MID    = '#1c1c28';  // Upper surface graphite
-  const BODY_SPINE  = '#252536';  // Engine cover highlight
-  const TIRE_DARK   = '#0c0c11';  // Slick rubber
-  const RIM_COLOR   = '#1a1a26';  // Aero rim face
-  const WING_DARK   = '#0e0e18';  // Wing surfaces
-  const WING_MID    = '#181826';  // Wing upper face
-  const ACC         = '#B15A2B';  // Portfolio orange
+  const BODY_BASE = '#111118';  // Main body near-black
+  const BODY_MID = '#1c1c28';  // Upper surface graphite
+  const BODY_SPINE = '#252536';  // Engine cover highlight
+  const TIRE_DARK = '#0c0c11';  // Slick rubber
+  const RIM_COLOR = '#1a1a26';  // Aero rim face
+  const WING_DARK = '#0e0e18';  // Wing surfaces
+  const WING_MID = '#181826';  // Wing upper face
+  const ACC = '#B15A2B';  // Portfolio orange
 
   // ════════════════════════════════════════════════════════════════════════
   // 1. GROUND SHADOW  (soft ellipse under the whole car)
   // ════════════════════════════════════════════════════════════════════════
   const sg = ctx.createRadialGradient(2, 0, 4, 2, 0, 84);
-  sg.addColorStop(0,   'rgba(0,0,0,0.74)');
-  sg.addColorStop(0.45,'rgba(0,0,0,0.32)');
-  sg.addColorStop(1,   'rgba(0,0,0,0)');
+  sg.addColorStop(0, 'rgba(0,0,0,0.74)');
+  sg.addColorStop(0.45, 'rgba(0,0,0,0.32)');
+  sg.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = sg;
   ctx.beginPath();
   ctx.ellipse(2, 0, 84, 30, 0, 0, Math.PI * 2);
@@ -834,7 +840,7 @@ function drawCar(ctx, x, y, angle, scale, alpha, s = 0.5) {
   ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(-44, -4); ctx.lineTo(-60, -4);
-  ctx.moveTo(-44,  4); ctx.lineTo(-60,  4);
+  ctx.moveTo(-44, 4); ctx.lineTo(-60, 4);
   ctx.stroke();
 
   // ════════════════════════════════════════════════════════════════════════
@@ -896,7 +902,7 @@ function drawCar(ctx, x, y, angle, scale, alpha, s = 0.5) {
   ctx.globalAlpha = alpha * 0.60;
   ctx.beginPath();
   ctx.moveTo(26, -23); ctx.lineTo(-34, -23);
-  ctx.moveTo(26,  23); ctx.lineTo(-34,  23);
+  ctx.moveTo(26, 23); ctx.lineTo(-34, 23);
   ctx.stroke();
   ctx.globalAlpha = alpha;
 
@@ -922,7 +928,7 @@ function drawCar(ctx, x, y, angle, scale, alpha, s = 0.5) {
   ctx.lineTo(42, -9);         // Front bulkhead
   ctx.lineTo(30, -12);        // Cockpit rim
   ctx.lineTo(22, -24);        // Sidepod leading edge (INTAKE MOUTH)
-  ctx.lineTo(6,  -26);        // Sidepod widest shoulder
+  ctx.lineTo(6, -26);        // Sidepod widest shoulder
   ctx.lineTo(-14, -22);       // Sidepod undercut waist
   ctx.lineTo(-30, -17);       // Coke-bottle taper
   ctx.lineTo(-46, -10);       // Rear crash structure
@@ -931,10 +937,10 @@ function drawCar(ctx, x, y, angle, scale, alpha, s = 0.5) {
   ctx.lineTo(-46, 10);
   ctx.lineTo(-30, 17);
   ctx.lineTo(-14, 22);
-  ctx.lineTo(6,   26);
-  ctx.lineTo(22,  24);
-  ctx.lineTo(30,  12);
-  ctx.lineTo(42,  9);
+  ctx.lineTo(6, 26);
+  ctx.lineTo(22, 24);
+  ctx.lineTo(30, 12);
+  ctx.lineTo(42, 9);
   ctx.lineTo(76, 3.5);
   ctx.closePath();
   ctx.fill();
@@ -1013,11 +1019,11 @@ function drawCar(ctx, x, y, angle, scale, alpha, s = 0.5) {
     [-1, 1].forEach(side => {
       // Front upper / lower wishbones
       ctx.beginPath();
-      ctx.moveTo(64, side * 6);   ctx.lineTo(56, side * 23);
+      ctx.moveTo(64, side * 6); ctx.lineTo(56, side * 23);
       ctx.moveTo(48, side * 8.5); ctx.lineTo(56, side * 23);
       // Rear wishbones
-      ctx.moveTo(-24, side * 9);  ctx.lineTo(-32, side * 26);
-      ctx.moveTo(-42, side * 7);  ctx.lineTo(-32, side * 26);
+      ctx.moveTo(-24, side * 9); ctx.lineTo(-32, side * 26);
+      ctx.moveTo(-42, side * 7); ctx.lineTo(-32, side * 26);
       ctx.stroke();
     });
   }
@@ -1071,10 +1077,10 @@ function drawCar(ctx, x, y, angle, scale, alpha, s = 0.5) {
   ctx.lineTo(70, -30);    // Outer tip left
   ctx.lineTo(62, -30);    // Left endplate outer
   ctx.lineTo(65, -5);     // Inner endplate left
-  ctx.lineTo(65,  5);     // Inner endplate right
-  ctx.lineTo(62,  30);    // Right endplate outer
-  ctx.lineTo(70,  30);    // Outer tip right
-  ctx.lineTo(76,  4);     // Nosecone right
+  ctx.lineTo(65, 5);     // Inner endplate right
+  ctx.lineTo(62, 30);    // Right endplate outer
+  ctx.lineTo(70, 30);    // Outer tip right
+  ctx.lineTo(76, 4);     // Nosecone right
   ctx.closePath();
   ctx.fill();
 
@@ -1085,10 +1091,10 @@ function drawCar(ctx, x, y, angle, scale, alpha, s = 0.5) {
   ctx.lineTo(74, -3.5);
   ctx.lineTo(68, -28);
   ctx.lineTo(65, -26);
-  ctx.lineTo(68,  -4);
-  ctx.lineTo(68,   4);
-  ctx.lineTo(65,  26);
-  ctx.lineTo(68,  28);
+  ctx.lineTo(68, -4);
+  ctx.lineTo(68, 4);
+  ctx.lineTo(65, 26);
+  ctx.lineTo(68, 28);
   ctx.lineTo(74, 3.5);
   ctx.closePath();
   ctx.fill();
@@ -1113,8 +1119,8 @@ function drawCar(ctx, x, y, angle, scale, alpha, s = 0.5) {
   ctx.stroke();
   ctx.beginPath();
   ctx.moveTo(82, 0);
-  ctx.lineTo(74,  4);
-  ctx.lineTo(68,  30);
+  ctx.lineTo(74, 4);
+  ctx.lineTo(68, 30);
   ctx.stroke();
   ctx.globalAlpha = alpha;
 
@@ -1206,7 +1212,7 @@ function drawCar(ctx, x, y, angle, scale, alpha, s = 0.5) {
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.moveTo(18, -19); ctx.lineTo(-8, -16);
-  ctx.moveTo(18,  19); ctx.lineTo(-8,  16);
+  ctx.moveTo(18, 19); ctx.lineTo(-8, 16);
   ctx.stroke();
   ctx.globalAlpha = alpha;
 
@@ -1214,23 +1220,23 @@ function drawCar(ctx, x, y, angle, scale, alpha, s = 0.5) {
   // 16. TWO PHYSICALLY ATTACHED REAR RED LIGHTS
   //     Mounted on the rear crash structure, NOT floating dots
   // ════════════════════════════════════════════════════════════════════════
-  const rlX       = -52;
-  const bloomR    = Math.max(4, 16 * s);
-  const bloomA    = Math.min(1, 0.40 + 0.56 * s);
+  const rlX = -52;
+  const bloomR = Math.max(4, 16 * s);
+  const bloomA = Math.min(1, 0.40 + 0.56 * s);
 
   [-7.5, 7.5].forEach(ly => {
     // Carbon mounting bezel (hard attachment to car body)
-    ctx.fillStyle   = '#07070b';
+    ctx.fillStyle = '#07070b';
     ctx.strokeStyle = '#18181e';
-    ctx.lineWidth   = 0.8;
+    ctx.lineWidth = 0.8;
     ctx.fillRect(rlX - 1.8, ly - 3, 3.8, 6);
     ctx.strokeRect(rlX - 1.8, ly - 3, 3.8, 6);
 
     // Soft radial bloom (depth-responsive)
     const bg = ctx.createRadialGradient(rlX, ly, 0, rlX, ly, bloomR);
-    bg.addColorStop(0,    `rgba(255,32,22,${(0.95 * bloomA).toFixed(2)})`);
+    bg.addColorStop(0, `rgba(255,32,22,${(0.95 * bloomA).toFixed(2)})`);
     bg.addColorStop(0.38, `rgba(230,15,10,${(0.46 * bloomA).toFixed(2)})`);
-    bg.addColorStop(1,    'rgba(200,0,0,0)');
+    bg.addColorStop(1, 'rgba(200,0,0,0)');
     ctx.fillStyle = bg;
     ctx.beginPath();
     ctx.arc(rlX, ly, bloomR, 0, Math.PI * 2);
@@ -1249,9 +1255,9 @@ function drawCar(ctx, x, y, angle, scale, alpha, s = 0.5) {
   if (isClose && s > 0.36) {
     const fw = Math.max(14, 38 * s);
     const flg = ctx.createLinearGradient(rlX - fw, 0, rlX + 6, 0);
-    flg.addColorStop(0,   'rgba(200,0,0,0)');
+    flg.addColorStop(0, 'rgba(200,0,0,0)');
     flg.addColorStop(0.7, `rgba(255,28,18,${(0.18 * s).toFixed(2)})`);
-    flg.addColorStop(1,   `rgba(255,28,18,${(0.08 * s).toFixed(2)})`);
+    flg.addColorStop(1, `rgba(255,28,18,${(0.08 * s).toFixed(2)})`);
     ctx.fillStyle = flg;
     ctx.fillRect(rlX - fw, -3.5, fw + 6, 7);
   }
@@ -1268,8 +1274,8 @@ function drawTrail(ctx, history, isMobile) {
 
   [-trailOffset, trailOffset].forEach(offsetY => {
     for (let i = 1; i < n; i++) {
-      const p0   = history[i - 1];
-      const p1   = history[i];
+      const p0 = history[i - 1];
+      const p1 = history[i];
       const ageF = i / n;
       const cos0 = Math.cos(p0.angle), sin0 = Math.sin(p0.angle);
       const cos1 = Math.cos(p1.angle), sin1 = Math.sin(p1.angle);
@@ -1281,8 +1287,8 @@ function drawTrail(ctx, history, isMobile) {
       ctx.save();
       ctx.globalAlpha = p1.alpha * ageF * (isMobile ? 0.28 : 0.34);
       ctx.strokeStyle = `rgba(${C.orangeHex},1)`;
-      ctx.lineWidth   = Math.max(0.5, (isMobile ? 2.2 : 3.0) * p1.scale * ageF);
-      ctx.lineCap     = "round";
+      ctx.lineWidth = Math.max(0.5, (isMobile ? 2.2 : 3.0) * p1.scale * ageF);
+      ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(x0, y0);
       ctx.lineTo(x1, y1);
@@ -1290,7 +1296,7 @@ function drawTrail(ctx, history, isMobile) {
 
       ctx.globalAlpha = p1.alpha * ageF * (isMobile ? 0.16 : 0.22);
       ctx.strokeStyle = "#ff2a1a";
-      ctx.lineWidth   = Math.max(0.4, (isMobile ? 0.9 : 1.2) * p1.scale * ageF);
+      ctx.lineWidth = Math.max(0.4, (isMobile ? 0.9 : 1.2) * p1.scale * ageF);
       ctx.beginPath();
       ctx.moveTo(x0, y0);
       ctx.lineTo(x1, y1);
@@ -1307,27 +1313,27 @@ function initParticles(W, H, isMobile) {
   // On mobile, keep particles on the right flank where the track is
   const xStart = isMobile ? 0.55 : 0.50;
   return Array.from({ length: count }, () => ({
-    x:       W * (xStart + Math.random() * (1 - xStart)),
-    y:       H * Math.random(),
-    vx:      (Math.random() - 0.5) * 0.10,
-    vy:      -(Math.random() * 0.15 + 0.03),
-    size:    Math.random() * 1.1 + 0.4,
+    x: W * (xStart + Math.random() * (1 - xStart)),
+    y: H * Math.random(),
+    vx: (Math.random() - 0.5) * 0.10,
+    vy: -(Math.random() * 0.15 + 0.03),
+    size: Math.random() * 1.1 + 0.4,
     opacity: Math.random() * 0.10 + 0.03,
-    orange:  Math.random() < 0.20,
-    life:    Math.random(),
+    orange: Math.random() < 0.20,
+    life: Math.random(),
   }));
 }
 
 function tickParticles(particles, W, H, isMobile, dt) {
   const xMin = isMobile ? W * 0.50 : W * 0.44;
   particles.forEach(p => {
-    p.x    += p.vx * dt * 0.06;
-    p.y    += p.vy * dt * 0.06;
+    p.x += p.vx * dt * 0.06;
+    p.y += p.vy * dt * 0.06;
     p.life += dt * 0.00018;
     if (p.life >= 1 || p.y < -8 || p.x < xMin || p.x > W + 16) {
       const xStart = isMobile ? 0.55 : 0.50;
-      p.x    = W * (xStart + Math.random() * (1 - xStart));
-      p.y    = H * (0.25 + Math.random() * 0.75);
+      p.x = W * (xStart + Math.random() * (1 - xStart));
+      p.y = H * (0.25 + Math.random() * 0.75);
       p.life = 0;
     }
   });
@@ -1338,7 +1344,7 @@ function drawParticles(ctx, particles) {
     const fade = Math.sin(p.life * Math.PI);
     ctx.save();
     ctx.globalAlpha = p.opacity * fade;
-    ctx.fillStyle   = p.orange ? C.orange : "#9a9aa4";
+    ctx.fillStyle = p.orange ? C.orange : "#9a9aa4";
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
     ctx.fill();
@@ -1367,10 +1373,10 @@ function drawAtmosphere(ctx, W, H, isMobile, isTablet) {
   }
 
   const lg = ctx.createLinearGradient(0, 0, protectW, 0);
-  lg.addColorStop(0,    "rgba(5,5,5,0.96)");
+  lg.addColorStop(0, "rgba(5,5,5,0.96)");
   lg.addColorStop(0.30, "rgba(5,5,5,0.90)");
   lg.addColorStop(0.55, midAlpha);
-  lg.addColorStop(1,    "rgba(5,5,5,0)");
+  lg.addColorStop(1, "rgba(5,5,5,0)");
   ctx.fillStyle = lg;
   ctx.fillRect(0, 0, W, H);
 
@@ -1385,13 +1391,13 @@ function drawAtmosphere(ctx, W, H, isMobile, isTablet) {
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function HeroRacingBackground() {
-  const canvasRef  = useRef(null);
+  const canvasRef = useRef(null);
   const wrapperRef = useRef(null);
 
   // Telemetry panel state — no canvas re-renders triggered
   const [panelVisible, setPanelVisible] = useState(false);
-  const [isMobileUI, setIsMobileUI]     = useState(false);
-  const [isTabletUI, setIsTabletUI]     = useState(false);
+  const [isMobileUI, setIsMobileUI] = useState(false);
+  const [isTabletUI, setIsTabletUI] = useState(false);
   const dismissTimer = useRef(null);
 
   // Panel anchor position tracks the canvas car position
@@ -1438,29 +1444,29 @@ export default function HeroRacingBackground() {
     if (!ctx) return;
 
     let W = 0, H = 0;
-    let geo   = { left: [], right: [], center: [], vpX: 0, vpY: 0, isMobile: false, isTablet: false, isCenteredLayout: false };
+    let geo = { left: [], right: [], center: [], vpX: 0, vpY: 0, isMobile: false, isTablet: false, isCenteredLayout: false };
     let parts = [];
-    let rafId   = null;
-    let t0      = null;
-    let lastTs  = 0;
+    let rafId = null;
+    let t0 = null;
+    let lastTs = 0;
     let visible = true;
 
-    const PASS_MS  = 3800;
+    const PASS_MS = 3800;
     const PAUSE_MS = 1400;
     const CYCLE_MS = PASS_MS + PAUSE_MS;
-    const trail    = [];
-    let TRAIL_N    = 22;
+    const trail = [];
+    let TRAIL_N = 22;
 
     function resize() {
-      W = canvas.offsetWidth  || 1;
+      W = canvas.offsetWidth || 1;
       H = canvas.offsetHeight || 1;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width  = Math.round(W * dpr);
+      canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      geo    = buildTrack(W, H);
-      parts  = initParticles(W, H, geo.isMobile);
+      geo = buildTrack(W, H);
+      parts = initParticles(W, H, geo.isMobile);
       TRAIL_N = geo.isMobile ? 14 : 22;
       trail.length = 0;
     }
@@ -1478,7 +1484,7 @@ export default function HeroRacingBackground() {
       if (t0 === null) t0 = ts;
 
       const elapsed = ts - t0;
-      const dt      = Math.min(ts - lastTs, 50);
+      const dt = Math.min(ts - lastTs, 50);
       lastTs = ts;
 
       // Clear
@@ -1556,9 +1562,9 @@ export default function HeroRacingBackground() {
   // Panel position:
   // Desktop: lower-right of the racing section
   // Mobile: lower-right corner, never covering CTAs
-  const containerRight  = isMobileUI ? "2%" : "5%";
+  const containerRight = isMobileUI ? "2%" : "5%";
   const containerBottom = isMobileUI ? "8%" : "8%";
-  const hotspotSize     = isMobileUI ? 44 : 56;
+  const hotspotSize = isMobileUI ? 44 : 56;
 
   return (
     <div ref={wrapperRef} className="absolute inset-0 w-full h-full" style={{ zIndex: 1 }}>
@@ -1578,14 +1584,14 @@ export default function HeroRacingBackground() {
       */}
       <div
         style={{
-          position:  "absolute",
-          bottom:    containerBottom,
-          right:     containerRight,
-          zIndex:    15,
-          display:   "flex",
+          position: "absolute",
+          bottom: containerBottom,
+          right: containerRight,
+          zIndex: 15,
+          display: "flex",
           flexDirection: "column",
           alignItems: "flex-end",
-          gap:       8,
+          gap: 8,
           // Hover is on the container on desktop; mobile ignores these
           pointerEvents: "auto",
         }}
@@ -1596,9 +1602,9 @@ export default function HeroRacingBackground() {
         <div
           aria-hidden={!panelVisible}
           style={{
-            opacity:     panelVisible ? 1 : 0,
-            transform:   panelVisible ? "translateY(0px) scale(1)" : "translateY(8px) scale(0.97)",
-            transition:  "opacity 200ms ease, transform 200ms ease",
+            opacity: panelVisible ? 1 : 0,
+            transform: panelVisible ? "translateY(0px) scale(1)" : "translateY(8px) scale(0.97)",
+            transition: "opacity 200ms ease, transform 200ms ease",
             transformOrigin: "bottom right",
             pointerEvents: panelVisible ? "auto" : "none",
           }}
@@ -1606,25 +1612,25 @@ export default function HeroRacingBackground() {
           {/* Glass card */}
           <div
             style={{
-              width:           isMobileUI ? 186 : 230,
-              background:      "rgba(9,9,13,0.94)",
-              border:          "1px solid rgba(177,90,43,0.32)",
-              borderRadius:    8,
-              padding:         "11px 13px",
-              backdropFilter:  "blur(10px)",
-              boxShadow:       "0 8px 32px rgba(0,0,0,0.60), inset 0 1px 0 rgba(255,255,255,0.04)",
-              fontFamily:      "'JetBrains Mono', 'Fira Code', 'Courier New', monospace",
+              width: isMobileUI ? 186 : 230,
+              background: "rgba(9,9,13,0.94)",
+              border: "1px solid rgba(177,90,43,0.32)",
+              borderRadius: 8,
+              padding: "11px 13px",
+              backdropFilter: "blur(10px)",
+              boxShadow: "0 8px 32px rgba(0,0,0,0.60), inset 0 1px 0 rgba(255,255,255,0.04)",
+              fontFamily: "'JetBrains Mono', 'Fira Code', 'Courier New', monospace",
             }}
           >
             {/* Header */}
-            <div style={{ display:"flex", alignItems:"center", gap:7, marginBottom:10 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 10 }}>
               <div style={{
-                width:6, height:6, borderRadius:"50%",
-                background:"#B15A2B",
-                boxShadow:"0 0 7px rgba(177,90,43,0.85)",
-                flexShrink:0,
+                width: 6, height: 6, borderRadius: "50%",
+                background: "#B15A2B",
+                boxShadow: "0 0 7px rgba(177,90,43,0.85)",
+                flexShrink: 0,
                 animation: "pulse-orange 2s ease-in-out infinite",
-              }}/>
+              }} />
               <span style={{
                 fontSize: isMobileUI ? 9 : 10,
                 fontWeight: 700,
@@ -1635,37 +1641,37 @@ export default function HeroRacingBackground() {
             </div>
             {/* Data rows */}
             {[
-              { label:"Track",   value:"ACTIVE",      highlight:false },
-              { label:"System",  value:"MERN + AWS",  highlight:false },
-              { label:"Mode",    value:"BUILDING",    highlight:false },
-              { label:"Status",  value:"ONLINE",      highlight:true  },
+              { label: "Track", value: "ACTIVE", highlight: false },
+              { label: "System", value: "MERN + AWS", highlight: false },
+              { label: "Mode", value: "BUILDING", highlight: false },
+              { label: "Status", value: "ONLINE", highlight: true },
             ].map(({ label, value, highlight }) => (
               <div key={label} style={{
-                display:"flex", justifyContent:"space-between",
-                alignItems:"center", marginBottom:5,
+                display: "flex", justifyContent: "space-between",
+                alignItems: "center", marginBottom: 5,
               }}>
                 <span style={{
                   fontSize: isMobileUI ? 9 : 9.5,
-                  color:"rgba(150,150,162,0.78)",
-                  letterSpacing:"0.08em",
-                  textTransform:"uppercase",
+                  color: "rgba(150,150,162,0.78)",
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
                 }}>{label}</span>
                 <span style={{
                   fontSize: isMobileUI ? 9.5 : 10.5,
-                  fontWeight:600,
-                  letterSpacing:"0.06em",
+                  fontWeight: 600,
+                  letterSpacing: "0.06em",
                   color: highlight ? "#4ade80" : "#e0e0ec",
                 }}>{value}</span>
               </div>
             ))}
             {/* Footer */}
             <div style={{
-              marginTop:7, paddingTop:6,
-              borderTop:"1px solid rgba(255,255,255,0.05)",
+              marginTop: 7, paddingTop: 6,
+              borderTop: "1px solid rgba(255,255,255,0.05)",
               fontSize: isMobileUI ? 7.5 : 8.5,
-              color:"rgba(110,110,122,0.50)",
-              letterSpacing:"0.10em",
-              textTransform:"uppercase",
+              color: "rgba(110,110,122,0.50)",
+              letterSpacing: "0.10em",
+              textTransform: "uppercase",
             }}>Cloud Engineering</div>
           </div>
         </div>
@@ -1677,28 +1683,28 @@ export default function HeroRacingBackground() {
           aria-expanded={panelVisible}
           onClick={isMobileUI ? tapToggle : undefined}
           style={{
-            width:          hotspotSize,
-            height:         hotspotSize,
-            borderRadius:   "50%",
-            border:         `1px solid rgba(177,90,43,${panelVisible ? "0.65" : "0.28"})`,
-            background:     panelVisible ? "rgba(177,90,43,0.12)" : "rgba(5,5,5,0.18)",
-            cursor:         "pointer",
-            display:        "flex",
-            alignItems:     "center",
+            width: hotspotSize,
+            height: hotspotSize,
+            borderRadius: "50%",
+            border: `1px solid rgba(177,90,43,${panelVisible ? "0.65" : "0.28"})`,
+            background: panelVisible ? "rgba(177,90,43,0.12)" : "rgba(5,5,5,0.18)",
+            cursor: "pointer",
+            display: "flex",
+            alignItems: "center",
             justifyContent: "center",
-            transition:     "border-color 200ms ease, background 200ms ease",
-            outline:        "none",
-            flexShrink:     0,
+            transition: "border-color 200ms ease, background 200ms ease",
+            outline: "none",
+            flexShrink: 0,
           }}
         >
           <div style={{
-            width:        9,
-            height:       9,
+            width: 9,
+            height: 9,
             borderRadius: "50%",
-            background:   "#B15A2B",
-            boxShadow:    `0 0 ${panelVisible ? "10px" : "7px"} rgba(177,90,43,${panelVisible ? "0.95" : "0.72"})`,
-            transition:   "box-shadow 200ms ease",
-          }}/>
+            background: "#B15A2B",
+            boxShadow: `0 0 ${panelVisible ? "10px" : "7px"} rgba(177,90,43,${panelVisible ? "0.95" : "0.72"})`,
+            transition: "box-shadow 200ms ease",
+          }} />
         </button>
       </div>
     </div>
