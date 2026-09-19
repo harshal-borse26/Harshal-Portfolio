@@ -13,6 +13,17 @@
  *     – absolute positioned, zero layout shift
  *     – smooth opacity + translateY enter/exit
  *   • Desktop composition unchanged (S-curve, broad foreground, 46% left clear)
+ *
+ * v3 Changes (additive environment only — track, car, track lights untouched):
+ *   • Grandstand readability pass (layer alphas, canopy rim, crowd specks)
+ *   • New drawGrandstandFence() — subtle catch-fencing outside the barrier
+ *   • New drawTechnicalPanel() — small distant BUILD/DEPLOY/SCALE/REPEAT_ sign
+ *   • Background lamp glow modestly lifted; pulse frozen under reduced-motion
+ *
+ * v4 Changes (grandstand mass rework — track, car, track lights still untouched):
+ *   • Unified filled body-mass silhouette per depth layer (solid, not strokes)
+ *   • Taller seating stacks, thicker tiers, stronger separators/columns/roof
+ *   • Brighter warm lamp cores + compact halos + local wash on the stand face
  */
 
 import { useEffect, useRef, useState, useCallback } from "react";
@@ -177,7 +188,7 @@ function drawGrandstand(ctx, right, W, H, vpX, vpY, isMobile, isTablet, elapsed)
     const idx = Math.min(k * step, n - 1);
     const rp = right[idx];
     const s = rp.t;
-    const lateralOff = W * (isTablet ? 0.072 : 0.10) * Math.pow(s, 0.65);
+    const lateralOff = W * (isTablet ? 0.10 : 0.15) * Math.pow(s, 0.65);
     pts.push({ x: rp.x + lateralOff, y: rp.y, s });
   }
 
@@ -185,37 +196,63 @@ function drawGrandstand(ctx, right, W, H, vpX, vpY, isMobile, isTablet, elapsed)
   // DISTANT: horizon → s≈0.42, faint silhouette
   _drawStandTiers(ctx, pts, H,
     {
-      minS: 0.06, maxS: 0.42, tiers: isTablet ? 2 : 3,
-      tierH: isTablet ? 0.032 : 0.040, baseAlpha: 0.22,
-      bodyDark: 'rgba(14,14,20,1)', bodyLight: 'rgba(20,20,28,1)',
-      roofColor: 'rgba(24,24,32,1)', cols: isTablet ? 3 : 4
+      minS: 0.045, maxS: 0.42, tiers: isTablet ? 2 : 3,
+      tierH: isTablet ? 0.050 : 0.060, baseAlpha: isTablet ? 0.40 : 0.40,
+      bodyDark: 'rgba(12,12,18,1)', bodyLight: 'rgba(24,24,36,1)',
+      roofColor: 'rgba(34,34,50,1)', cols: isTablet ? 3 : 4
     });
 
-  // MID: s≈0.28→0.74, clearer structure
+  // MID: s≈0.28→0.74, clearly readable structure
   _drawStandTiers(ctx, pts, H,
     {
       minS: 0.28, maxS: 0.74, tiers: isTablet ? 3 : 4,
-      tierH: isTablet ? 0.046 : 0.056, baseAlpha: 0.38,
-      bodyDark: 'rgba(18,18,26,1)', bodyLight: 'rgba(26,26,36,1)',
-      roofColor: 'rgba(30,30,42,1)', cols: isTablet ? 4 : 6
+      tierH: isTablet ? 0.075 : 0.095, baseAlpha: isTablet ? 0.58 : 0.58,
+      bodyDark: 'rgba(12,12,18,1)', bodyLight: 'rgba(28,28,42,1)',
+      roofColor: 'rgba(40,40,58,1)', cols: isTablet ? 4 : 6
     });
 
-  // NEAR: s≈0.52→0.90, most readable
+  // NEAR: s≈0.52→0.90, most substantial
   if (!isTablet) {
     _drawStandTiers(ctx, pts, H,
       {
         minS: 0.52, maxS: 0.90, tiers: 4,
-        tierH: 0.064, baseAlpha: 0.52,
-        bodyDark: 'rgba(20,20,30,1)', bodyLight: 'rgba(30,30,44,1)',
-        roofColor: 'rgba(34,34,48,1)', cols: 7
+        tierH: 0.11, baseAlpha: 0.68,
+        bodyDark: 'rgba(12,12,18,1)', bodyLight: 'rgba(28,28,42,1)',
+        roofColor: 'rgba(40,40,58,1)', cols: 7
       });
   }
+}
+
+// Deterministic 2D hash → [0,1). Stable across frames (no per-frame randomness).
+function _hash2(a, b) {
+  let h = (a * 73856093) ^ (b * 19349663);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
 }
 
 // Internal: draw one depth layer as proper horizontal tier blocks + canopy + columns + railing
 function _drawStandTiers(ctx, pts, H, { minS, maxS, tiers, tierH, baseAlpha, bodyDark, bodyLight, roofColor, cols }) {
   const band = pts.filter(p => p.s >= minS && p.s <= maxS);
   if (band.length < 2) return;
+
+  // ── Connected body mass: ONE filled silhouette polygon for the whole layer ──
+  // Base sits slightly below track level (grounds the structure); the top edge
+  // follows the same perspective curve. Tiers, roof and columns are drawn ON
+  // this mass so the stand reads as a solid building, never as loose strokes.
+  // The mass itself stays near-black; readability comes from the tier/roof
+  // linework on top, so the stand never outshines the road.
+  const stackH = (p) => H * tierH * Math.pow(p.s, 0.68);
+  const groundDrop = (p) => H * 0.010 * Math.pow(p.s, 0.72);
+  ctx.save();
+  ctx.fillStyle = 'rgba(10,10,13,1)';
+  ctx.globalAlpha = baseAlpha * 0.55;
+  ctx.beginPath();
+  ctx.moveTo(band[0].x, band[0].y + groundDrop(band[0]));
+  for (let k = 1; k < band.length; k++) ctx.lineTo(band[k].x, band[k].y + groundDrop(band[k]));
+  for (let k = band.length - 1; k >= 0; k--) ctx.lineTo(band[k].x, band[k].y - stackH(band[k]));
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
 
   // ── Seating tier blocks ──
   for (let k = 1; k < band.length; k++) {
@@ -239,12 +276,22 @@ function _drawStandTiers(ctx, pts, H, { minS, maxS, tiers, tierH, baseAlpha, bod
       ctx.lineTo(p0.x, p0.y - f1 * blockH0);
       ctx.closePath();
       ctx.fill();
+
+      // Tier separator: thin seat-row edge catching ambient light.
+      // This linework is what reads as "grandstand seating" at a glance.
+      ctx.strokeStyle = 'rgba(110,110,135,1)';
+      ctx.lineWidth = Math.max(0.6, 1.1 * p0.s);
+      ctx.globalAlpha = baseAlpha * fade * 0.33;
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y - f1 * blockH0);
+      ctx.lineTo(p1.x, p1.y - f1 * blockH1);
+      ctx.stroke();
     }
 
-    // ── Canopy: solid overhanging roof slab ──
-    const rH0 = Math.max(1.5, blockH0 * 0.14);
-    const rH1 = Math.max(1.5, blockH1 * 0.14);
-    const overhang = 1.8;  // extends slightly beyond the stand face
+    // ── Canopy: one continuous filled roof slab over the seating ──
+    const rH0 = Math.max(2, blockH0 * 0.24);
+    const rH1 = Math.max(2, blockH1 * 0.24);
+    const overhang = 2.2;  // extends beyond the stand face for a clear eave
     ctx.fillStyle = roofColor;
     ctx.globalAlpha = baseAlpha * fade * 0.85;
     ctx.beginPath();
@@ -255,6 +302,24 @@ function _drawStandTiers(ctx, pts, H, { minS, maxS, tiers, tierH, baseAlpha, bod
     ctx.closePath();
     ctx.fill();
 
+    // ── Warm spill under the canopy front edge (light from the circuit lamps) ──
+    ctx.strokeStyle = `rgba(${C.orangeHex},1)`;
+    ctx.lineWidth = Math.max(0.6, 1.0 * p0.s);
+    ctx.globalAlpha = baseAlpha * fade * 0.25;
+    ctx.beginPath();
+    ctx.moveTo(p0.x, p0.y - blockH0);
+    ctx.lineTo(p1.x, p1.y - blockH1);
+    ctx.stroke();
+
+    // ── Roofline highlight: thin silhouette edge along the canopy top ──
+    ctx.strokeStyle = 'rgba(140,140,168,1)';
+    ctx.lineWidth = Math.max(0.6, 1.2 * p0.s);
+    ctx.globalAlpha = baseAlpha * fade * 0.30;
+    ctx.beginPath();
+    ctx.moveTo(p0.x + rH0 * overhang, p0.y - blockH0 - rH0);
+    ctx.lineTo(p1.x + rH1 * overhang, p1.y - blockH1 - rH1);
+    ctx.stroke();
+
     // ── Railing: thin bright line at seating top ──
     ctx.strokeStyle = 'rgba(72,72,90,1)';
     ctx.lineWidth = Math.max(0.5, 1.1 * p0.s);
@@ -263,17 +328,40 @@ function _drawStandTiers(ctx, pts, H, { minS, maxS, tiers, tierH, baseAlpha, bod
     ctx.moveTo(p0.x, p0.y - blockH0);
     ctx.lineTo(p1.x, p1.y - blockH1);
     ctx.stroke();
+
+    // ── Crowd impression: sparse static specks inside the seating mass ──
+    // Deterministic positions (hash of segment + tier + speck index) so the
+    // crowd never shimmers between frames. Almost disappears at normal zoom.
+    if (p0.s > 0.22) {
+      const specks = 5;
+      for (let t = 0; t < tiers; t++) {
+        for (let j = 0; j < specks; j++) {
+          const h1 = _hash2(k * 31 + t * 7, j * 13 + 5);
+          const h2 = _hash2(k * 17 + j * 3, t * 29 + 11);
+          if (h1 < 0.30) continue; // keep it sparse
+          const fx = h1; // lateral position along segment
+          const fy = (t + 0.25 + h2 * 0.5) / tiers; // vertical position within stack
+          const sx = p0.x + (p1.x - p0.x) * fx;
+          const syTop = p0.y - blockH0 * fy + (p1.y - p0.y - (blockH1 - blockH0) * fy) * fx;
+          const warm = h2 > 0.86;
+          ctx.fillStyle = warm ? 'rgba(198,138,88,1)' : 'rgba(138,138,158,1)';
+          ctx.globalAlpha = baseAlpha * fade * (warm ? 0.20 : 0.14);
+          const dot = Math.max(0.6, 1.1 * p0.s);
+          ctx.fillRect(sx, syTop, dot, dot);
+        }
+      }
+    }
   }
 
-  // ── Vertical support columns ──
+  // ── Structural supports: thicker in foreground, thinner in distance ──
   const stride = Math.max(1, Math.floor(band.length / cols));
   for (let k = 0; k < band.length; k += stride) {
     const p = band[k];
     const colH = H * tierH * tiers * Math.pow(p.s, 0.68);
-    const colW = Math.max(0.8, 2.2 * p.s);
+    const colW = Math.max(1.2, 3.4 * p.s);
     const fade = Math.min(1, (p.s - minS) / 0.10) * Math.min(1, (maxS - p.s) / 0.10);
-    ctx.fillStyle = 'rgba(32,32,46,1)';
-    ctx.globalAlpha = baseAlpha * 0.55 * fade;
+    ctx.fillStyle = 'rgba(40,40,58,1)';
+    ctx.globalAlpha = baseAlpha * 0.78 * fade;
     ctx.fillRect(p.x - colW * 0.5, p.y - colH, colW, colH);
   }
 }
@@ -304,6 +392,116 @@ function _drawGrandstandMobile(ctx, right, W, H) {
     ctx.fill();
     ctx.restore();
   }
+}
+
+// ─── Grandstand Catch-Fencing ─────────────────────────────────────────────────
+// Very subtle debris fence between the trackside barrier and the grandstand:
+// thin horizontal rails + sparse vertical posts, all perspective-scaled and
+// darker than the existing track edge. Never covers the road.
+function drawGrandstandFence(ctx, right, W, H, isMobile, isTablet) {
+  const n = right.length;
+  if (n < 2) return;
+
+  const minS = isMobile ? 0.24 : 0.12;
+  const gapBase = W * (isMobile ? 0.014 : isTablet ? 0.024 : 0.032);
+  const railTopH = H * (isMobile ? 0.022 : isTablet ? 0.034 : 0.042);
+  const rails = isMobile ? 1 : 2;
+  const postEvery = isMobile ? 12 : isTablet ? 8 : 6;
+
+  for (let i = 1; i < n; i++) {
+    const r0 = right[i - 1], r1 = right[i];
+    const s0 = r0.t, s1 = r1.t;
+    if (s0 < minS) continue;
+    const fade = Math.min(1, (s0 - minS) / 0.09);
+
+    const g0 = gapBase * Math.pow(s0, 0.58);
+    const g1 = gapBase * Math.pow(s1, 0.58);
+    const x0 = r0.x + g0, y0 = r0.y;
+    const x1 = r1.x + g1, y1 = r1.y;
+
+    ctx.save();
+    for (let r = 0; r < rails; r++) {
+      const f = r === 0 ? 1 : 0.55; // top rail full height, second rail mid height
+      const h0 = railTopH * f * Math.pow(s0, 0.72);
+      const h1 = railTopH * f * Math.pow(s1, 0.72);
+      ctx.strokeStyle = 'rgba(74,74,96,1)';
+      ctx.lineWidth = Math.max(0.5, (r === 0 ? 1.0 : 0.7) * s0);
+      ctx.globalAlpha = (r === 0 ? 0.26 : 0.18) * fade;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0 - h0);
+      ctx.lineTo(x1, y1 - h1);
+      ctx.stroke();
+    }
+
+    // Sparse vertical posts
+    if (i % postEvery === 0) {
+      const h = railTopH * Math.pow(s0, 0.72);
+      ctx.strokeStyle = 'rgba(66,66,86,1)';
+      ctx.lineWidth = Math.max(0.5, 1.2 * s0);
+      ctx.globalAlpha = 0.22 * fade;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x0, y0 - h);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+// ─── Distant Technical Panel ────────────────────────────────────────────────
+// ONE small, low-contrast trackside sign in the far-right background, parked
+// behind the grandstand roofline. Desktop + faint tablet only; omitted on
+// mobile. Static — no animation.
+function drawTechnicalPanel(ctx, right, W, H, isTablet) {
+  const n = right.length;
+  if (n < 4) return;
+
+  const anchorIdx = Math.min(Math.round(0.20 * (n - 1)), n - 1);
+  const rp = right[anchorIdx];
+  const s = rp.t;
+
+  const pw = Math.min(W * (isTablet ? 0.060 : 0.075), isTablet ? 104 : 132);
+  const ph = pw * 0.80;
+
+  // Park the panel just outside the stand face (same lateral factor as
+  // drawGrandstand plus a seating-depth margin), clamped inside the canvas
+  // and below the navbar so it reads as distant background architecture.
+  const standK = isTablet ? 0.10 : 0.15;
+  let px = rp.x + W * (standK * Math.pow(Math.max(s, 0.05), 0.65) + 0.075);
+  px = Math.max(8, Math.min(px, W - pw - 12));
+  const py = Math.max(H * 0.095, H * 0.115);
+
+  const dim = isTablet ? 0.65 : 1;
+  ctx.save();
+
+  // Dark panel body
+  ctx.globalAlpha = 0.82 * dim;
+  ctx.fillStyle = '#0a0a10';
+  ctx.fillRect(px, py, pw, ph);
+
+  // Subtle border
+  ctx.globalAlpha = 0.30 * dim;
+  ctx.strokeStyle = 'rgba(130,130,150,1)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(px + 0.5, py + 0.5, pw - 1, ph - 1);
+
+  // Panel text — extremely low contrast monospace
+  const fs = Math.max(7, pw * 0.095);
+  ctx.font = `600 ${fs}px 'JetBrains Mono', 'Fira Code', monospace`;
+  ctx.textBaseline = 'top';
+  const lines = ['BUILD', 'DEPLOY', 'SCALE', 'REPEAT_'];
+  const lx = px + pw * 0.12;
+  let ly = py + ph * 0.12;
+  const lh = (ph * 0.76) / lines.length;
+  lines.forEach((ln, li) => {
+    const isLast = li === lines.length - 1;
+    ctx.fillStyle = isLast ? '#B15A2B' : '#8b8b9c';
+    ctx.globalAlpha = (isLast ? 0.60 : 0.34) * dim;
+    ctx.fillText(ln, lx, ly);
+    ly += lh;
+  });
+
+  ctx.restore();
 }
 
 // ─── Trackside Concrete Barrier ────────────────────────────────────────────────
@@ -444,15 +642,15 @@ function drawStadiumLights(ctx, right, W, H, vpX, vpY, isMobile, isTablet, elaps
     // ── 3. Lamp head housing (small filled rect) ──
     const headW = Math.max(1.2, 3.5 * Math.sqrt(s));
     const headH = headW * 0.55;
-    ctx.fillStyle = '#1e1e2c';
-    ctx.globalAlpha = (0.50 + 0.30 * s) * fade;
+    ctx.fillStyle = '#262636';
+    ctx.globalAlpha = (0.60 + 0.30 * s) * fade;
     ctx.fillRect(lampX - headW, lampY - headH * 0.5, headW * 2, headH);
 
-    // ── 4. Warm lamp glow (radial, size scales with depth & pulse) ──
-    const glowR = Math.max(2.5, (isMobile ? 10 : isTablet ? 13 : 18) * s * pulse);
+    // ── 4. Warm lamp glow (compact amber halo, size scales with depth & pulse) ──
+    const glowR = Math.max(2.5, (isMobile ? 11 : isTablet ? 16 : 34) * s * pulse);
     const glow = ctx.createRadialGradient(lampX, lampY, 0, lampX, lampY, glowR);
-    glow.addColorStop(0, `rgba(${C.orangeHex},${(0.62 * pulse).toFixed(3)})`);
-    glow.addColorStop(0.5, `rgba(${C.orangeHex},${(0.18 * pulse).toFixed(3)})`);
+    glow.addColorStop(0, `rgba(${C.orangeHex},${(0.75 * pulse).toFixed(3)})`);
+    glow.addColorStop(0.35, `rgba(${C.orangeHex},${(0.22 * pulse).toFixed(3)})`);
     glow.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = glow;
     ctx.globalAlpha = s * fade;
@@ -460,19 +658,35 @@ function drawStadiumLights(ctx, right, W, H, vpX, vpY, isMobile, isTablet, elaps
     ctx.arc(lampX, lampY, glowR, 0, Math.PI * 2);
     ctx.fill();
 
-    // ── 5. Hot white-amber lamp core dot ──
-    const coreR = Math.max(0.6, 1.8 * Math.sqrt(s));
-    ctx.fillStyle = '#ffcf90';
-    ctx.globalAlpha = Math.min(1, pulse * s * 1.15) * fade;
+    // ── 5. Bright warm lamp core ──
+    const coreR = Math.max(0.8, 2.6 * Math.sqrt(s));
+    ctx.fillStyle = '#ffd9a0';
+    ctx.globalAlpha = Math.min(1, pulse * s * 1.35) * fade;
     ctx.beginPath();
     ctx.arc(lampX, lampY, coreR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // ── 5b. Local illumination wash on the nearby stand face ──
+    // Same lateral anchor as drawGrandstand so the light lands ON the
+    // structure. Tight radius + very low alpha: a spill, not a glow ball.
+    const standK = isMobile ? 0.045 : isTablet ? 0.10 : 0.15;
+    const washX = rp.x + W * standK * Math.pow(s, 0.65);
+    const washY = rp.y - H * 0.055 * Math.pow(s, 0.68);
+    const washR = Math.max(4, W * 0.050 * Math.pow(s, 0.68));
+    const wash = ctx.createRadialGradient(washX, washY, 0, washX, washY, washR);
+    wash.addColorStop(0, `rgba(${C.orangeHex},${(0.10 * pulse * s).toFixed(3)})`);
+    wash.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = wash;
+    ctx.globalAlpha = fade;
+    ctx.beginPath();
+    ctx.arc(washX, washY, washR, 0, Math.PI * 2);
     ctx.fill();
 
     // ── 6. Horizontal bloom streak (desktop/tablet only, slow drift) ──
     if (!isMobile && s > 0.22) {
       const sLen = Math.max(10, W * 0.038 * Math.pow(s, 0.58));
       const drift = Math.sin(elapsed * 0.00016 + idx * 1.2) * sLen * 0.10;
-      const sa = 0.072 * pulse * s * fade;
+      const sa = 0.095 * pulse * s * fade;
       const sg = ctx.createLinearGradient(
         lampX - sLen + drift, lampY,
         lampX + sLen * 0.35 + drift, lampY
@@ -1497,9 +1711,17 @@ export default function HeroRacingBackground() {
       // 1. Horizon haze
       drawDistantHaze(ctx, W, H, vpX, vpY, isMobile);
 
+      // Reduced-motion state resolved once per frame. The grandstand itself
+      // is static; only background lamp values animate — frozen here when
+      // reduced motion is requested.
+      const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const envElapsed = prefersReduced ? 0 : elapsed;
+
       // 2. Grandstand environment (drawn BEFORE track so track sits on top)
-      drawGrandstand(ctx, right, W, H, vpX, vpY, isMobile, isTablet, elapsed);
+      drawGrandstand(ctx, right, W, H, vpX, vpY, isMobile, isTablet, envElapsed);
       drawTracksideBarrier(ctx, right, W, H, vpX, isMobile, isTablet);
+      drawGrandstandFence(ctx, right, W, H, isMobile, isTablet);
+      if (!isMobile) drawTechnicalPanel(ctx, right, W, H, isTablet);
 
       // 3. Track surface
       drawTrack(ctx, left, right, center, W, H, vpX, vpY, isMobile);
@@ -1508,10 +1730,9 @@ export default function HeroRacingBackground() {
       drawTrackLights(ctx, left, elapsed, isMobile);
 
       // 4b. Stadium flood lights (above grandstand)
-      drawStadiumLights(ctx, right, W, H, vpX, vpY, isMobile, isTablet, elapsed);
+      drawStadiumLights(ctx, right, W, H, vpX, vpY, isMobile, isTablet, envElapsed);
 
       // Reduced motion: static car at mid-track, environment still rendered
-      const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (prefersReduced) {
         const car = sampleCar(0.40, center, isMobile);
         drawReflection(ctx, car);
