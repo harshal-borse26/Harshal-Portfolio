@@ -17,7 +17,7 @@ export default function App() {
       <Hero />
 
       {/* ── Editorial Portfolio Flow with Unified Technical Background ── */}
-      <div id="content-flow" className="relative bg-[#050505]">
+      <div id="content-flow" className="relative bg-[#050505] overflow-x-clip">
         <ConstellationField />
         <div className="relative z-10">
           <About />
