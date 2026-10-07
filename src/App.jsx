@@ -2,23 +2,32 @@ import Navbar from "./components/layout/Navbar";
 import Hero from "./components/sections/Hero";
 import About from "./components/sections/About";
 import Projects from "./components/sections/Projects";
+import Skills from "./components/sections/Skills/index"; 
 import Journey from "./components/sections/Journey";
 import Contact from "./components/sections/Contact";
 import Footer from "./components/layout/Footer";
 import CustomCursor from "./components/ui/CustomCursor";
-import Skills from "./components/sections/Skills/index"; 
+import ConstellationField from "./components/ui/ConstellationField";
 
 export default function App() {
   return (
-     <div className="min-h-screen bg-primary text-text-primary font-body">
-       <CustomCursor />
+    <div className="min-h-screen bg-bg-primary text-text-primary font-body">
+      <CustomCursor />
       <Navbar />
       <Hero />
-      <About />
-      <Projects />
-      <Journey />
-      <Skills />
-      <Contact />
+
+      {/* ── Editorial Portfolio Flow with Unified Technical Background ── */}
+      <div id="content-flow" className="relative bg-[#050505]">
+        <ConstellationField />
+        <div className="relative z-10">
+          <About />
+          <Projects />
+          <Skills />
+          <Journey />
+          <Contact />
+        </div>
+      </div>
+
       <Footer />
     </div>
   );

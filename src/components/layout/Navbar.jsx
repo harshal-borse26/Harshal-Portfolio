@@ -29,7 +29,11 @@ export default function Navbar() {
   const handleClick = (id) => {
     setMobileOpen(false);
     setTimeout(() => {
-      const el = document.getElementById(id.toLowerCase());
+      const targetId = id.toLowerCase();
+      const el =
+        document.getElementById(targetId) ||
+        (targetId === "skills" ? document.getElementById("tech") : null) ||
+        (targetId === "tech" ? document.getElementById("skills") : null);
       el?.scrollIntoView({ behavior: "smooth" });
     }, mobileOpen ? 300 : 0);
   };

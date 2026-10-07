@@ -47,7 +47,7 @@ export const projects = [
   {
     id: "ecoaudit-ai",
     title: "EcoAudit AI",
-    status: "IN PROGRESS",
+    status: "LIVE",
     category: "AI-Powered Carbon Footprint Management Platform",
 
     shortDescription:

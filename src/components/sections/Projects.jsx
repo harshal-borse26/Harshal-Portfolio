@@ -55,12 +55,13 @@ export default function Projects() {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-50px" }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6 lg:gap-8 justify-items-center"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-7 lg:gap-8 justify-items-center items-stretch"
         >
-          {projects.map((project) => (
-            <motion.div key={project.id} variants={item} className="w-full flex justify-center">
+          {projects.map((project, idx) => (
+            <motion.div key={project.id} variants={item} className="w-full flex justify-center h-full">
               <ProjectCard
                 project={project}
+                index={idx}
                 onOpen={(proj, element) => handleOpenDetails(proj, element)}
               />
             </motion.div>
