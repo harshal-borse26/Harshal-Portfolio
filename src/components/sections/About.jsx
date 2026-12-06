@@ -57,7 +57,7 @@ import { profile } from "../../data/about";
 // CONSTANTS
 // ─────────────────────────────────────────────────────────────────────────────
 
-const ACCENT  = "#B15A2B";
+const ACCENT  = "#A64E24";
 const PROMPT  = "harshal@portfolio:~$";
 const MAX_HISTORY = 24; // cap total console lines to avoid unbounded growth
 
@@ -596,7 +596,7 @@ function SystemProfilePanel({ inView }) {
           className="bg-bg-card/92 border border-border-primary rounded-2xl overflow-hidden"
           style={{
             // BUG 11: single clean shadow, no stacked blur cards
-            boxShadow: "0 20px 48px rgba(0,0,0,0.5), 0 0 0 0.5px rgba(255,255,255,0.04), 0 0 30px rgba(177,90,43,0.04)",
+            boxShadow: "0 20px 48px rgba(0,0,0,0.5), 0 0 0 0.5px rgba(255,255,255,0.04)",
             perspective: 1000,
           }}
         >

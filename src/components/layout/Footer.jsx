@@ -30,7 +30,7 @@ export default function Footer() {
                 whileHover={{
                   y: -3,
                   rotate: 5,
-                  color: "#B15A2B",
+                  color: "#A64E24",
                 }}
                 transition={{ type: "spring", stiffness: 300, damping: 15 }}
                 href={link.href}
@@ -49,7 +49,7 @@ export default function Footer() {
             <motion.button
               whileHover={{
                 y: -4,
-                borderColor: "#B15A2B",
+                borderColor: "#A64E24",
                 boxShadow: "0 0 15px rgba(177,90,43,0.35)",
               }}
               whileTap={{ scale: 0.95 }}

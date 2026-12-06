@@ -44,9 +44,10 @@ const JourneyCard = memo(function JourneyCard({ data, isLeft }) {
     <motion.article
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
+      whileHover={{ y: -4 }}
       viewport={{ once: true, margin: "-50px" }}
       transition={{ duration: 0.5, ease: "easeOut" }}
-      className="group relative flex flex-col bg-[rgba(255,255,255,0.02)] border border-[rgba(255,255,255,0.06)] rounded-2xl overflow-hidden hover:border-[rgba(234,88,12,0.25)] transition-[border-color] duration-300"
+      className="group relative flex flex-col bg-bg-primary border border-border-primary/80 rounded-2xl overflow-hidden transition-[border-color,box-shadow] duration-500 hover:border-accent/70 hover:shadow-[0_0_50px_rgba(166,78,36,0.30),0_18px_40px_rgba(0,0,0,0.55)]"
       aria-label={`${data.role} at ${data.company}`}
     >
       {/* Card header */}
@@ -64,7 +65,7 @@ const JourneyCard = memo(function JourneyCard({ data, isLeft }) {
 
         {/* Company logo + role */}
         <div className="flex items-center gap-3 mb-4 md:mb-5">
-          <div className="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-[rgba(255,255,255,0.04)] border border-[rgba(255,255,255,0.08)] flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-[rgba(255,255,255,0.04)] border border-[rgba(255,255,255,0.08)] flex items-center justify-center shrink-0 transition-colors duration-300 group-hover:border-accent/40 group-hover:bg-accent/[0.08]">
             {data.logo ? (
               <img
                 src={data.logo}
@@ -79,7 +80,7 @@ const JourneyCard = memo(function JourneyCard({ data, isLeft }) {
             )}
           </div>
           <div>
-            <h3 className="text-sm md:text-base lg:text-lg font-heading font-bold text-text-primary leading-tight tracking-tight">
+            <h3 className="text-sm md:text-base lg:text-lg font-heading font-bold text-text-primary leading-tight tracking-tight transition-colors duration-300 group-hover:text-accent">
               {data.role}
             </h3>
             <p className="text-xs md:text-sm text-accent font-medium mt-0.5">{data.company}</p>
@@ -87,7 +88,7 @@ const JourneyCard = memo(function JourneyCard({ data, isLeft }) {
         </div>
 
         {/* Separator */}
-        <div className="h-px bg-[rgba(255,255,255,0.06)] mb-4 md:mb-5" />
+        <div className="h-px bg-[rgba(255,255,255,0.06)] mb-4 md:mb-5 transition-colors duration-500 group-hover:bg-accent/20" />
 
         {/* Description */}
         <p className="text-[13px] md:text-sm text-text-secondary leading-relaxed mb-4 md:mb-5 font-light">
@@ -121,7 +122,7 @@ const JourneyCard = memo(function JourneyCard({ data, isLeft }) {
       </div>
 
       {/* Metrics footer */}
-      <div className="mt-auto border-t border-[rgba(255,255,255,0.06)] flex divide-x divide-[rgba(255,255,255,0.06)]">
+      <div className="mt-auto border-t border-[rgba(255,255,255,0.06)] flex divide-x divide-[rgba(255,255,255,0.06)] transition-colors duration-500 group-hover:border-accent/25">
         {data.metrics.map((m, i) => (
           <Metric key={i} value={m.value} suffix={m.suffix} label={m.label} />
         ))}

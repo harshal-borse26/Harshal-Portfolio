@@ -129,7 +129,7 @@ export default function ProjectModal({ project, onClose }) {
               className="fixed top-0 left-1/2 -translate-x-1/2 w-[1100px] h-[550px] pointer-events-none opacity-35 z-0"
               style={{
                 background:
-                  "radial-gradient(ellipse 70% 50% at 50% 0%, rgba(177, 90, 43, 0.22), transparent 75%)",
+                  "radial-gradient(ellipse 70% 50% at 50% 0%, rgba(166, 78, 36, 0.22), transparent 75%)",
               }}
               aria-hidden="true"
             />
@@ -140,7 +140,7 @@ export default function ProjectModal({ project, onClose }) {
                 {/* Left: Back Button */}
                 <button
                   onClick={onClose}
-                  className="group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg border border-white/10 bg-white/[0.03] text-xs font-nav font-medium text-zinc-300 hover:text-white hover:border-accent/50 hover:bg-accent/[0.08] transition-all"
+                  className="group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg border border-white/10 bg-white/[0.03] text-xs font-body font-medium text-zinc-300 hover:text-white hover:border-accent/50 hover:bg-accent/[0.08] transition-all"
                   aria-label="Back to projects"
                 >
                   <FiArrowLeft
@@ -148,7 +148,7 @@ export default function ProjectModal({ project, onClose }) {
                     className="group-hover:-translate-x-1 transition-transform duration-200 text-accent"
                   />
                   <span className="hidden xs:inline">Back to Projects</span>
-                  <kbd className="hidden sm:inline-block ml-1 px-1.5 py-0.5 text-[9px] font-mono uppercase bg-white/[0.06] text-zinc-400 rounded border border-white/10">
+                  <kbd className="hidden sm:inline-block ml-1 px-1.5 py-0.5 text-[9px] font-body uppercase bg-white/[0.06] text-zinc-400 rounded border border-white/10">
                     ESC
                   </kbd>
                 </button>
@@ -156,11 +156,11 @@ export default function ProjectModal({ project, onClose }) {
                 {/* Center: Title Breadcrumb */}
                 <div className="hidden md:flex items-center gap-2.5 min-w-0">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)] animate-pulse" />
-                  <span className="text-xs font-nav font-semibold text-white tracking-wide truncate">
+                  <span className="text-xs font-body font-semibold text-white tracking-wide truncate">
                     {project.title}
                   </span>
                   <span className="text-white/20">/</span>
-                  <span className="text-[11px] font-nav text-zinc-400 uppercase tracking-widest truncate">
+                  <span className="text-[11px] font-body text-zinc-400 uppercase tracking-widest truncate">
                     Case Study & Architecture
                   </span>
                 </div>
@@ -172,7 +172,7 @@ export default function ProjectModal({ project, onClose }) {
                       href={project.live}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-gradient-to-r from-accent to-[#c96a35] text-white text-xs font-nav font-semibold tracking-wider uppercase hover:shadow-[0_0_22px_rgba(177,90,43,0.45)] hover:brightness-110 transition-all active:scale-95"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-gradient-to-r from-accent to-[#c96a35] text-white text-xs font-body font-semibold tracking-wider uppercase hover:shadow-[0_0_22px_rgba(177,90,43,0.45)] hover:brightness-110 transition-all active:scale-95"
                       title="Launch Deployed Application"
                     >
                       <span>Live Demo</span>
@@ -184,7 +184,7 @@ export default function ProjectModal({ project, onClose }) {
                     href={project.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg border border-white/10 bg-white/[0.03] text-xs font-nav text-zinc-300 hover:text-white hover:border-white/25 hover:bg-white/[0.06] transition-all"
+                    className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg border border-white/10 bg-white/[0.03] text-xs font-body text-zinc-300 hover:text-white hover:border-white/25 hover:bg-white/[0.06] transition-all"
                     title="View GitHub Repository"
                   >
                     <FiGithub size={14} />
@@ -213,14 +213,14 @@ export default function ProjectModal({ project, onClose }) {
               >
                 {/* Metadata Badges */}
                 <div className="flex flex-wrap items-center gap-2 mb-4">
-                  <span className="px-3 py-1 rounded-full text-[10.5px] font-nav uppercase tracking-[0.18em] font-medium border border-accent/40 bg-accent/10 text-accent">
+                  <span className="px-3 py-1 rounded-full text-[10.5px] font-body uppercase tracking-[0.18em] font-medium border border-accent/40 bg-accent/10 text-accent">
                     {project.category}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10.5px] font-nav uppercase tracking-wider border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10.5px] font-body uppercase tracking-wider border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)] animate-pulse" />
                     {project.status === "LIVE" ? "Production Live" : "Active Development"}
                   </span>
-                  <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-nav uppercase tracking-wider border border-white/10 bg-white/[0.02] text-zinc-400">
+                  <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-body uppercase tracking-wider border border-white/10 bg-white/[0.02] text-zinc-400">
                     <FiTerminal size={11} className="text-accent" />
                     Verified Public Source
                   </span>
@@ -235,7 +235,7 @@ export default function ProjectModal({ project, onClose }) {
                 </h1>
 
                 {/* Lead Narrative */}
-                <p className="text-base sm:text-lg md:text-xl text-zinc-300 font-nav leading-relaxed max-w-3xl font-light">
+                <p className="text-base sm:text-lg md:text-xl text-zinc-300 font-body leading-relaxed max-w-3xl font-light">
                   {project.shortDescription}
                 </p>
               </motion.div>
@@ -259,7 +259,7 @@ export default function ProjectModal({ project, onClose }) {
                   {/* Centered Interactive Address Bar */}
                   <div
                     onClick={() => copyUrl(project.live || project.github)}
-                    className="flex items-center justify-center gap-2 px-4 py-1.5 max-w-md w-full rounded-lg bg-[#07070a] border border-white/[0.08] text-xs font-mono text-zinc-400 cursor-pointer hover:border-white/20 hover:text-zinc-200 transition-all select-none"
+                    className="flex items-center justify-center gap-2 px-4 py-1.5 max-w-md w-full rounded-lg bg-[#07070a] border border-white/[0.08] text-xs font-body text-zinc-400 cursor-pointer hover:border-white/20 hover:text-zinc-200 transition-all select-none"
                     title="Click to copy URL"
                   >
                     <span className="text-emerald-400 text-xs">🔒</span>
@@ -278,7 +278,7 @@ export default function ProjectModal({ project, onClose }) {
                         href={project.live}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-accent/15 hover:bg-accent text-accent hover:text-white border border-accent/40 text-xs font-nav font-medium transition-all"
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-accent/15 hover:bg-accent text-accent hover:text-white border border-accent/40 text-xs font-body font-medium transition-all"
                         title="Open live website in new tab"
                       >
                         <span>Visit</span>
@@ -306,7 +306,7 @@ export default function ProjectModal({ project, onClose }) {
 
                     {/* Subtle Hover Action Pill */}
                     <div className="absolute inset-0 bg-black/0 group-hover/preview:bg-black/25 transition-colors duration-300 flex items-center justify-center pointer-events-none">
-                      <span className="opacity-0 group-hover/preview:opacity-100 transition-opacity duration-300 px-5 py-2.5 rounded-full bg-black/90 backdrop-blur-md border border-accent/60 text-white text-xs font-nav font-semibold uppercase tracking-wider shadow-2xl flex items-center gap-2">
+                      <span className="opacity-0 group-hover/preview:opacity-100 transition-opacity duration-300 px-5 py-2.5 rounded-full bg-black/90 backdrop-blur-md border border-accent/60 text-white text-xs font-body font-semibold uppercase tracking-wider shadow-2xl flex items-center gap-2">
                         <span>Open Live Application</span>
                         <FiArrowUpRight size={14} className="text-accent" />
                       </span>
@@ -318,42 +318,42 @@ export default function ProjectModal({ project, onClose }) {
               {/* ── Bento Key Metrics Strip ── */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-16">
                 <div className="p-4 sm:p-5 rounded-xl border border-white/[0.08] bg-gradient-to-b from-white/[0.03] to-white/[0.008] hover:border-white/[0.16] transition-colors">
-                  <div className="text-[11px] uppercase font-nav tracking-widest text-zinc-400 flex items-center gap-2">
+                  <div className="text-[11px] uppercase font-body tracking-widest text-zinc-400 flex items-center gap-2">
                     <FiGlobe size={13} className="text-accent" />
                     <span>Deployment</span>
                   </div>
-                  <div className="text-sm sm:text-base font-semibold font-nav text-emerald-400 mt-2 flex items-center gap-2">
+                  <div className="text-sm sm:text-base font-semibold font-body text-emerald-400 mt-2 flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)] animate-pulse" />
                     {project.status === "LIVE" ? "Production Live" : "Active Preview"}
                   </div>
                 </div>
 
                 <div className="p-4 sm:p-5 rounded-xl border border-white/[0.08] bg-gradient-to-b from-white/[0.03] to-white/[0.008] hover:border-white/[0.16] transition-colors">
-                  <div className="text-[11px] uppercase font-nav tracking-widest text-zinc-400 flex items-center gap-2">
+                  <div className="text-[11px] uppercase font-body tracking-widest text-zinc-400 flex items-center gap-2">
                     <FiLayers size={13} className="text-accent" />
                     <span>Technologies</span>
                   </div>
-                  <div className="text-sm sm:text-base font-semibold font-nav text-white mt-2">
+                  <div className="text-sm sm:text-base font-semibold font-body text-white mt-2">
                     {project.technologies.length} Stack Tools
                   </div>
                 </div>
 
                 <div className="p-4 sm:p-5 rounded-xl border border-white/[0.08] bg-gradient-to-b from-white/[0.03] to-white/[0.008] hover:border-white/[0.16] transition-colors">
-                  <div className="text-[11px] uppercase font-nav tracking-widest text-zinc-400 flex items-center gap-2">
+                  <div className="text-[11px] uppercase font-body tracking-widest text-zinc-400 flex items-center gap-2">
                     <FiCheckCircle size={13} className="text-accent" />
                     <span>Architecture</span>
                   </div>
-                  <div className="text-sm sm:text-base font-semibold font-nav text-white mt-2">
+                  <div className="text-sm sm:text-base font-semibold font-body text-white mt-2">
                     {project.features.length} Core Modules
                   </div>
                 </div>
 
                 <div className="p-4 sm:p-5 rounded-xl border border-white/[0.08] bg-gradient-to-b from-white/[0.03] to-white/[0.008] hover:border-white/[0.16] transition-colors">
-                  <div className="text-[11px] uppercase font-nav tracking-widest text-zinc-400 flex items-center gap-2">
+                  <div className="text-[11px] uppercase font-body tracking-widest text-zinc-400 flex items-center gap-2">
                     <FiGithub size={13} className="text-accent" />
                     <span>Repository</span>
                   </div>
-                  <div className="text-sm sm:text-base font-semibold font-nav text-accent mt-2">
+                  <div className="text-sm sm:text-base font-semibold font-body text-accent mt-2">
                     Public GitHub
                   </div>
                 </div>
@@ -369,7 +369,7 @@ export default function ProjectModal({ project, onClose }) {
                     <div>
                       <div className="flex items-center gap-2.5 mb-1.5">
                         <span className="w-1 h-4 bg-accent rounded-full" />
-                        <span className="text-[11px] uppercase font-nav font-bold tracking-[0.22em] text-accent">
+                        <span className="text-[11px] uppercase font-body font-bold tracking-[0.22em] text-accent">
                           01 // Project Overview
                         </span>
                       </div>
@@ -386,11 +386,11 @@ export default function ProjectModal({ project, onClose }) {
                           <span className="w-7 h-7 rounded-lg bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400">
                             <FiAlertCircle size={15} />
                           </span>
-                          <span className="text-xs uppercase font-nav font-bold tracking-wider text-amber-400">
+                          <span className="text-xs uppercase font-body font-bold tracking-wider text-amber-400">
                             The Challenge
                           </span>
                         </div>
-                        <p className="text-[13.5px] font-nav text-zinc-300 leading-relaxed font-light">
+                        <p className="text-[13.5px] font-body text-zinc-300 leading-relaxed font-light">
                           {project.challenge || project.shortDescription}
                         </p>
                       </div>
@@ -401,11 +401,11 @@ export default function ProjectModal({ project, onClose }) {
                           <span className="w-7 h-7 rounded-lg bg-accent/20 border border-accent/40 flex items-center justify-center text-accent">
                             <FiZap size={15} />
                           </span>
-                          <span className="text-xs uppercase font-nav font-bold tracking-wider text-accent">
+                          <span className="text-xs uppercase font-body font-bold tracking-wider text-accent">
                             The Engineering Solution
                           </span>
                         </div>
-                        <p className="text-[13.5px] font-nav text-zinc-300 leading-relaxed font-light">
+                        <p className="text-[13.5px] font-body text-zinc-300 leading-relaxed font-light">
                           {project.solution || project.detailedDescription}
                         </p>
                       </div>
@@ -413,7 +413,7 @@ export default function ProjectModal({ project, onClose }) {
 
                     {/* Full Detailed Description */}
                     <div className="p-5 rounded-2xl border border-white/[0.06] bg-white/[0.015]">
-                      <p className="text-[14.5px] font-nav text-zinc-300 leading-relaxed font-light">
+                      <p className="text-[14.5px] font-body text-zinc-300 leading-relaxed font-light">
                         {project.detailedDescription}
                       </p>
                     </div>
@@ -421,13 +421,13 @@ export default function ProjectModal({ project, onClose }) {
                     {/* Key Strategic Highlights */}
                     {project.keyHighlights && (
                       <div className="flex flex-wrap items-center gap-2 pt-1">
-                        <span className="text-[11px] uppercase font-nav tracking-wider text-zinc-500 mr-1">
+                        <span className="text-[11px] uppercase font-body tracking-wider text-zinc-500 mr-1">
                           Key Highlights:
                         </span>
                         {project.keyHighlights.map((hl) => (
                           <span
                             key={hl}
-                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-nav text-zinc-200 border border-white/10 bg-white/[0.02]"
+                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-body text-zinc-200 border border-white/10 bg-white/[0.02]"
                           >
                             <FiCheck size={12} className="text-accent" />
                             <span>{hl}</span>
@@ -442,14 +442,14 @@ export default function ProjectModal({ project, onClose }) {
                     <div>
                       <div className="flex items-center gap-2.5 mb-1.5">
                         <span className="w-1 h-4 bg-accent rounded-full" />
-                        <span className="text-[11px] uppercase font-nav font-bold tracking-[0.22em] text-accent">
+                        <span className="text-[11px] uppercase font-body font-bold tracking-[0.22em] text-accent">
                           02 // System Architecture
                         </span>
                       </div>
                       <h2 className="text-2xl sm:text-3xl font-heading font-bold text-white tracking-tight">
                         Modular Component Architecture
                       </h2>
-                      <p className="text-xs sm:text-sm text-zinc-400 font-nav mt-1 font-light">
+                      <p className="text-xs sm:text-sm text-zinc-400 font-body mt-1 font-light">
                         Clean separation of concerns spanning the presentation, runtime, persistence, and external service layers.
                       </p>
                     </div>
@@ -467,18 +467,18 @@ export default function ProjectModal({ project, onClose }) {
                               className="p-4 rounded-xl border border-white/[0.08] bg-[#0c0c12] hover:border-accent/40 transition-all flex flex-col gap-1.5 group"
                             >
                               <div className="flex items-center justify-between">
-                                <span className="text-[10.5px] uppercase font-nav font-semibold tracking-wider text-accent flex items-center gap-1.5">
+                                <span className="text-[10.5px] uppercase font-body font-semibold tracking-wider text-accent flex items-center gap-1.5">
                                   <IconComponent size={13} className="text-accent" />
                                   {layer}
                                 </span>
-                                <span className="text-[9.5px] font-nav text-zinc-500">
+                                <span className="text-[9.5px] font-body text-zinc-500">
                                   {meta.label}
                                 </span>
                               </div>
-                              <span className="text-sm font-nav font-bold text-white group-hover:text-accent transition-colors truncate">
+                              <span className="text-sm font-body font-bold text-white group-hover:text-accent transition-colors truncate">
                                 {tech}
                               </span>
-                              <span className="text-[11px] font-nav text-zinc-400 truncate">
+                              <span className="text-[11px] font-body text-zinc-400 truncate">
                                 {meta.desc}
                               </span>
                             </div>
@@ -493,14 +493,14 @@ export default function ProjectModal({ project, onClose }) {
                     <div>
                       <div className="flex items-center gap-2.5 mb-1.5">
                         <span className="w-1 h-4 bg-accent rounded-full" />
-                        <span className="text-[11px] uppercase font-nav font-bold tracking-[0.22em] text-accent">
+                        <span className="text-[11px] uppercase font-body font-bold tracking-[0.22em] text-accent">
                           03 // Key Features
                         </span>
                       </div>
                       <h2 className="text-2xl sm:text-3xl font-heading font-bold text-white tracking-tight">
                         Core Functional Modules & Capabilities
                       </h2>
-                      <p className="text-xs sm:text-sm text-zinc-400 font-nav mt-1 font-light">
+                      <p className="text-xs sm:text-sm text-zinc-400 font-body mt-1 font-light">
                         Vetted capabilities engineered and verified in this application.
                       </p>
                     </div>
@@ -509,7 +509,7 @@ export default function ProjectModal({ project, onClose }) {
                       {project.features.map((feature, i) => (
                         <div
                           key={i}
-                          className="p-3.5 rounded-xl border border-white/[0.07] bg-[#0d0d14] hover:border-accent/30 hover:bg-[#101018] transition-all flex items-start gap-3 text-xs sm:text-[13px] font-nav text-zinc-200 leading-snug group"
+                          className="p-3.5 rounded-xl border border-white/[0.07] bg-[#0d0d14] hover:border-accent/30 hover:bg-[#101018] transition-all flex items-start gap-3 text-xs sm:text-[13px] font-body text-zinc-200 leading-snug group"
                         >
                           <span className="w-5 h-5 rounded-md bg-accent/10 border border-accent/30 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-accent group-hover:text-white transition-colors">
                             <FiCheck size={11} className="text-accent group-hover:text-white" />
@@ -527,24 +527,24 @@ export default function ProjectModal({ project, onClose }) {
                     <div>
                       <div className="flex items-center gap-2.5 mb-1.5">
                         <span className="w-1 h-4 bg-accent rounded-full" />
-                        <span className="text-[11px] uppercase font-nav font-bold tracking-[0.22em] text-accent">
+                        <span className="text-[11px] uppercase font-body font-bold tracking-[0.22em] text-accent">
                           04 // Tech Stack
                         </span>
                       </div>
                       <h2 className="text-2xl sm:text-3xl font-heading font-bold text-white tracking-tight">
                         Technologies, Frameworks & Libraries
                       </h2>
-                      <p className="text-xs sm:text-sm text-zinc-400 font-nav mt-1 font-light">
+                      <p className="text-xs sm:text-sm text-zinc-400 font-body mt-1 font-light">
                         Complete technical stack leveraged across client, backend, data, and third-party integrations.
                       </p>
                     </div>
 
                     <div className="p-5 rounded-2xl border border-white/[0.08] bg-[#0c0c12] space-y-4">
                       <div className="flex items-center justify-between pb-3 border-b border-white/[0.06]">
-                        <span className="text-xs uppercase font-nav font-semibold tracking-wider text-zinc-300">
+                        <span className="text-xs uppercase font-body font-semibold tracking-wider text-zinc-300">
                           Verified Toolchain
                         </span>
-                        <span className="text-xs font-mono text-accent">
+                        <span className="text-xs font-body text-accent">
                           {project.technologies.length} Technologies
                         </span>
                       </div>
@@ -552,7 +552,7 @@ export default function ProjectModal({ project, onClose }) {
                         {project.technologies.map((tech) => (
                           <span
                             key={tech}
-                            className="px-3 py-1.5 rounded-lg border border-white/[0.08] bg-white/[0.02] text-xs font-nav text-zinc-200 hover:border-accent/60 hover:text-white hover:bg-accent/[0.08] transition-all"
+                            className="px-3 py-1.5 rounded-lg border border-white/[0.08] bg-white/[0.02] text-xs font-body text-zinc-200 hover:border-accent/60 hover:text-white hover:bg-accent/[0.08] transition-all"
                           >
                             {tech}
                           </span>
@@ -566,14 +566,14 @@ export default function ProjectModal({ project, onClose }) {
                     <div>
                       <div className="flex items-center gap-2.5 mb-1.5">
                         <span className="w-1 h-4 bg-accent rounded-full" />
-                        <span className="text-[11px] uppercase font-nav font-bold tracking-[0.22em] text-accent">
+                        <span className="text-[11px] uppercase font-body font-bold tracking-[0.22em] text-accent">
                           05 // Project Workflow
                         </span>
                       </div>
                       <h2 className="text-2xl sm:text-3xl font-heading font-bold text-white tracking-tight">
                         End-to-End Execution Pipeline
                       </h2>
-                      <p className="text-xs sm:text-sm text-zinc-400 font-nav mt-1 font-light">
+                      <p className="text-xs sm:text-sm text-zinc-400 font-body mt-1 font-light">
                         Trace the complete lifecycle of data and interaction from discovery to coordination.
                       </p>
                     </div>
@@ -600,14 +600,14 @@ export default function ProjectModal({ project, onClose }) {
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2.5">
                                   {/* Step Badge & Title */}
                                   <div className="flex items-center gap-3">
-                                    <span className="w-7 h-7 rounded-lg bg-accent/15 border border-accent/30 text-accent font-mono text-xs font-bold flex items-center justify-center shrink-0">
+                                    <span className="w-7 h-7 rounded-lg bg-accent/15 border border-accent/30 text-accent font-body text-xs font-bold flex items-center justify-center shrink-0">
                                       {item.step}
                                     </span>
                                     <div>
-                                      <span className="text-[10px] uppercase font-nav tracking-widest text-zinc-500 block">
+                                      <span className="text-[10px] uppercase font-body tracking-widest text-zinc-500 block">
                                         {item.phase}
                                       </span>
-                                      <h3 className="text-sm sm:text-base font-nav font-bold text-white leading-tight">
+                                      <h3 className="text-sm sm:text-base font-body font-bold text-white leading-tight">
                                         {item.title}
                                       </h3>
                                     </div>
@@ -615,17 +615,17 @@ export default function ProjectModal({ project, onClose }) {
 
                                   {/* Layer Badge & Tech Chip */}
                                   <div className="flex items-center gap-2 self-start sm:self-auto">
-                                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-nav font-medium border border-white/10 bg-white/[0.03] text-zinc-400">
+                                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-body font-medium border border-white/10 bg-white/[0.03] text-zinc-400">
                                       {item.badge}
                                     </span>
-                                    <span className="px-2.5 py-0.5 rounded-md text-[11px] font-mono text-accent border border-accent/30 bg-accent/[0.06]">
+                                    <span className="px-2.5 py-0.5 rounded-md text-[11px] font-body text-accent border border-accent/30 bg-accent/[0.06]">
                                       {item.tech}
                                     </span>
                                   </div>
                                 </div>
 
                                 {/* Plain English Explanation */}
-                                <p className="text-xs sm:text-[13.5px] font-nav text-zinc-300 leading-relaxed font-light pl-0 sm:pl-10">
+                                <p className="text-xs sm:text-[13.5px] font-body text-zinc-300 leading-relaxed font-light pl-0 sm:pl-10">
                                   {item.description}
                                 </p>
                               </div>
@@ -633,7 +633,7 @@ export default function ProjectModal({ project, onClose }) {
                               {/* Connecting Directional Indicator */}
                               {!isLast && (
                                 <div className="flex items-center justify-center py-1 text-accent/60">
-                                  <div className="flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/[0.02] border border-white/[0.06] text-[10px] font-mono text-zinc-500">
+                                  <div className="flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/[0.02] border border-white/[0.06] text-[10px] font-body text-zinc-500">
                                     <span>flows to next stage</span>
                                     <FiArrowDown size={11} className="text-accent animate-bounce" />
                                   </div>
@@ -659,14 +659,14 @@ export default function ProjectModal({ project, onClose }) {
                     <div className="relative z-10">
                       <div className="flex items-center gap-2 mb-2">
                         <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)] animate-pulse" />
-                        <span className="text-[10px] uppercase font-nav tracking-widest text-emerald-400 font-semibold">
+                        <span className="text-[10px] uppercase font-body tracking-widest text-emerald-400 font-semibold">
                           Live Production Build
                         </span>
                       </div>
                       <h3 className="text-lg font-heading font-bold text-white tracking-tight">
                         Experience Application
                       </h3>
-                      <p className="text-xs text-zinc-400 font-nav mt-1 leading-relaxed">
+                      <p className="text-xs text-zinc-400 font-body mt-1 leading-relaxed">
                         Test the deployed production app or inspect verified source code on GitHub.
                       </p>
                     </div>
@@ -677,7 +677,7 @@ export default function ProjectModal({ project, onClose }) {
                           href={project.live}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-accent to-[#c96a35] text-white text-xs font-nav font-semibold tracking-wider uppercase hover:shadow-[0_0_24px_rgba(177,90,43,0.45)] hover:brightness-110 transition-all active:scale-95"
+                          className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-accent to-[#c96a35] text-white text-xs font-body font-semibold tracking-wider uppercase hover:shadow-[0_0_24px_rgba(177,90,43,0.45)] hover:brightness-110 transition-all active:scale-95"
                         >
                           <span>Launch Live Application</span>
                           <FiArrowUpRight size={14} />
@@ -688,7 +688,7 @@ export default function ProjectModal({ project, onClose }) {
                         href={project.github}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-white/10 bg-white/[0.03] text-xs font-nav font-medium text-zinc-300 hover:text-white hover:border-white/25 hover:bg-white/[0.06] transition-all"
+                        className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-white/10 bg-white/[0.03] text-xs font-body font-medium text-zinc-300 hover:text-white hover:border-white/25 hover:bg-white/[0.06] transition-all"
                       >
                         <FiGithub size={14} />
                         <span>View GitHub Repository</span>
@@ -697,7 +697,7 @@ export default function ProjectModal({ project, onClose }) {
                   </div>
 
                   {/* Clean Specifications Box */}
-                  <div className="p-5 rounded-2xl border border-white/[0.08] bg-[#0c0c12] space-y-3.5 text-xs font-nav">
+                  <div className="p-5 rounded-2xl border border-white/[0.08] bg-[#0c0c12] space-y-3.5 text-xs font-body">
                     <div className="space-y-1 pb-3 border-b border-white/[0.05]">
                       <span className="text-zinc-500 uppercase tracking-widest text-[9.5px] block">
                         Architecture Type
@@ -735,7 +735,7 @@ export default function ProjectModal({ project, onClose }) {
                   <h4 className="text-lg font-heading font-bold text-white">
                     Interested in {project.title}?
                   </h4>
-                  <p className="text-xs text-zinc-400 font-nav">
+                  <p className="text-xs text-zinc-400 font-body">
                     Explore the deployed live application or return to the project showcase.
                   </p>
                 </div>
@@ -743,7 +743,7 @@ export default function ProjectModal({ project, onClose }) {
                 <div className="flex flex-wrap items-center justify-center gap-3">
                   <button
                     onClick={onClose}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-white/10 bg-white/[0.03] text-xs font-nav text-zinc-300 hover:text-white hover:border-white/20 transition-all"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-white/10 bg-white/[0.03] text-xs font-body text-zinc-300 hover:text-white hover:border-white/20 transition-all"
                   >
                     <FiArrowLeft size={14} />
                     <span>Return to Projects</span>
@@ -754,7 +754,7 @@ export default function ProjectModal({ project, onClose }) {
                       href={project.live}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-gradient-to-r from-accent to-[#c96a35] text-white text-xs font-nav font-semibold tracking-wider uppercase hover:shadow-[0_0_20px_rgba(177,90,43,0.4)] transition-all active:scale-95"
+                      className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-gradient-to-r from-accent to-[#c96a35] text-white text-xs font-body font-semibold tracking-wider uppercase hover:shadow-[0_0_20px_rgba(177,90,43,0.4)] transition-all active:scale-95"
                     >
                       <span>Launch Live Demo</span>
                       <FiArrowUpRight size={14} />

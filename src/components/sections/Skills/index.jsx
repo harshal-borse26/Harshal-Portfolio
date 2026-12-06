@@ -199,8 +199,8 @@ function TechChip({ tech, sm = false }) {
       style={{ color: '#F5F5F5' }}
       onMouseEnter={e => {
         e.currentTarget.style.background = '#1a1a1a';
-        e.currentTarget.style.borderColor = 'rgba(177, 90, 43, 0.55)';
-        e.currentTarget.style.boxShadow = '0 0 12px rgba(177, 90, 43, 0.15)';
+        e.currentTarget.style.borderColor = 'rgba(166, 78, 36, 0.55)';
+        e.currentTarget.style.boxShadow = '0 0 12px rgba(166, 78, 36, 0.15)';
       }}
       onMouseLeave={e => {
         e.currentTarget.style.background = '#141414';
@@ -209,7 +209,7 @@ function TechChip({ tech, sm = false }) {
       }}
     >
       <Icon className={sm ? 'w-3.5 h-3.5 shrink-0' : 'w-4 h-4 shrink-0'} />
-      <span className="truncate font-nav font-medium text-xs md:text-[13px]">{tech.name}</span>
+      <span className="truncate font-body font-medium text-xs md:text-[13px]">{tech.name}</span>
     </motion.div>
   );
 }
@@ -267,10 +267,10 @@ function GridCard({ cat, index }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 12, scale: 0.98 }}
       transition={{ duration: 0.4, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
-      className="relative flex flex-col h-full rounded-3xl border border-border-primary overflow-hidden group transition-all duration-300 bg-bg-secondary min-h-[380px]"
+      className="relative flex flex-col h-full rounded-3xl border border-border-primary overflow-hidden group transition-all duration-300 bg-bg-primary min-h-[380px]"
       onMouseEnter={e => {
-        e.currentTarget.style.borderColor = 'rgba(177, 90, 43, 0.5)';
-        e.currentTarget.style.boxShadow = '0 16px 40px rgba(0,0,0,0.65), inset 0 0 0 1px rgba(177,90,43,0.2)';
+        e.currentTarget.style.borderColor = 'rgba(166, 78, 36, 0.5)';
+        e.currentTarget.style.boxShadow = '0 16px 40px rgba(0,0,0,0.65), inset 0 0 0 1px rgba(166,78,36,0.2)';
       }}
       onMouseLeave={e => {
         e.currentTarget.style.borderColor = '#242424';
@@ -279,14 +279,14 @@ function GridCard({ cat, index }) {
     >
       {/* Top-left Glowing Corner Bracket Accent */}
       <div className="absolute -top-[1px] -left-[1px] w-5 h-5 pointer-events-none">
-        <div className="absolute top-0 left-0 w-4 h-[2px] bg-accent rounded-tl shadow-[0_0_8px_#B15A2B]" />
-        <div className="absolute top-0 left-0 w-[2px] h-4 bg-accent rounded-tl shadow-[0_0_8px_#B15A2B]" />
+        <div className="absolute top-0 left-0 w-4 h-[2px] bg-accent rounded-tl shadow-[0_0_8px_#A64E24]" />
+        <div className="absolute top-0 left-0 w-[2px] h-4 bg-accent rounded-tl shadow-[0_0_8px_#A64E24]" />
       </div>
 
       {/* Subtle bottom-right diagonal amber flare */}
       <div
-        className="absolute -bottom-12 -right-12 w-48 h-48 rounded-full pointer-events-none opacity-20 blur-2xl"
-        style={{ background: 'radial-gradient(circle, rgba(177,90,43,0.5) 0%, transparent 70%)' }}
+        className="absolute -bottom-12 -right-12 w-48 h-48 rounded-full pointer-events-none opacity-0 blur-2xl"
+        style={{ background: 'radial-gradient(circle, rgba(166,78,36,0.5) 0%, transparent 70%)' }}
       />
 
       {/* Card Header */}
@@ -299,7 +299,7 @@ function GridCard({ cat, index }) {
               </span>
               <span className="text-xs font-body text-accent/40">——</span>
             </div>
-            <h3 className="text-xl md:text-2xl font-nav font-bold text-text-primary leading-tight tracking-tight">
+            <h3 className="text-xl md:text-2xl font-heading font-bold text-text-primary leading-tight tracking-tight">
               {cat.title}
             </h3>
             <p className="text-[10px] tracking-[0.2em] font-body text-text-muted uppercase mt-1">
@@ -309,7 +309,7 @@ function GridCard({ cat, index }) {
 
           {/* Top-right Icon Box */}
           <div
-            className="w-10 h-10 rounded-xl border border-border-primary bg-[#141414] flex items-center justify-center shrink-0 mt-0.5 text-accent transition-colors duration-200 group-hover:border-accent/40"
+            className="w-11 h-11 rounded-xl border border-accent/30 bg-accent/10 flex items-center justify-center shrink-0 mt-0.5 text-accent transition-colors duration-200 shadow-[0_0_16px_rgba(166,78,36,0.15)] group-hover:border-accent/60"
           >
             <IconComp className="w-4 h-4" />
           </div>
@@ -373,11 +373,11 @@ function stackTransform(depth, total) {
   const factor = Math.ceil(depth / 2);
   const sign = isOdd ? 1 : -1;
   return {
-    x: sign * factor * 16,
-    y: depth * 3,
-    scale: Math.max(0.86, 1 - depth * 0.03),
-    rotate: sign * factor * 2.8,
-    opacity: Math.max(0.25, 1 - depth * 0.14),
+    x: sign * factor * 15,
+    y: -depth * 5,
+    scale: Math.max(0.88, 1 - depth * 0.025),
+    rotate: sign * factor * 2.6,
+    opacity: Math.max(0.3, 1 - depth * 0.12),
     zIndex: total - depth,
   };
 }
@@ -403,47 +403,63 @@ function StackCard({ cat, depth, total, isTop, onDragEnd, onClick }) {
         zIndex: tr.zIndex,
       }}
       transition={SPRING}
-      className="absolute inset-0 rounded-3xl border flex flex-col overflow-hidden select-none bg-bg-secondary"
+      className="absolute inset-0 rounded-3xl border flex flex-col overflow-hidden select-none bg-bg-primary"
       style={{
-        borderColor: isTop ? '#B15A2B' : '#242424',
+        borderColor: isTop ? '#A64E24' : '#242424',
         cursor: isTop ? 'grab' : 'pointer',
         boxShadow: isTop
-          ? '0 0 0 1px rgba(177,90,43,0.35), 0 24px 64px rgba(0,0,0,0.85)'
+          ? '0 0 0 1px rgba(166,78,36,0.35), 0 24px 64px rgba(0,0,0,0.85)'
           : '0 8px 30px rgba(0,0,0,0.5)',
       }}
     >
       {/* Top-left Corner Bracket */}
       <div className="absolute -top-[1px] -left-[1px] w-5 h-5 pointer-events-none">
-        <div className="absolute top-0 left-0 w-4 h-[2px] bg-accent rounded-tl shadow-[0_0_8px_#B15A2B]" />
-        <div className="absolute top-0 left-0 w-[2px] h-4 bg-accent rounded-tl shadow-[0_0_8px_#B15A2B]" />
+        <div className="absolute top-0 left-0 w-4 h-[2px] bg-accent rounded-tl shadow-[0_0_8px_#A64E24]" />
+        <div className="absolute top-0 left-0 w-[2px] h-4 bg-accent rounded-tl shadow-[0_0_8px_#A64E24]" />
       </div>
 
       {/* Header */}
-      <div className="px-7 pt-7 pb-4 shrink-0">
+      <div className="px-7 pt-6 pb-3 shrink-0">
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex items-center gap-3">
-            <div
-              className="w-10 h-10 rounded-xl border border-border-primary bg-[#141414] text-accent flex items-center justify-center shrink-0"
-            >
-              <IconComp className="w-5 h-5" />
-            </div>
+            {isTop && (
+              <div
+                className="w-11 h-11 rounded-xl border border-accent/30 bg-accent/10 text-accent flex items-center justify-center shrink-0 shadow-[0_0_16px_rgba(166,78,36,0.15)]"
+              >
+                <IconComp className="w-5 h-5" />
+              </div>
+            )}
             <div>
-              <h3 className="text-xl md:text-2xl font-nav font-bold text-text-primary leading-tight tracking-tight">
-                {cat.title}
-              </h3>
-              <p className="text-[10px] tracking-[0.2em] font-body text-text-muted uppercase mt-0.5">
-                {cat.subtitle}
-              </p>
+              {isTop && (
+                <>
+                  <h3 className="text-xl md:text-2xl font-heading font-bold text-text-primary leading-tight tracking-tight">
+                    {cat.title}
+                  </h3>
+                  <p className="text-[10px] tracking-[0.2em] font-body text-text-muted uppercase mt-0.5">
+                    {cat.subtitle}
+                  </p>
+                </>
+              )}
             </div>
           </div>
-          <span className="text-xs font-bold font-body text-accent pt-1">
-            {cat.id}
-          </span>
+          {isTop && (
+            <span className="text-xs font-bold font-body text-accent pt-1">
+              {cat.id}
+            </span>
+          )}
         </div>
       </div>
 
+      {/* Faint oversized category glyph watermark */}
+      {isTop && (
+        <IconComp
+          className="pointer-events-none absolute -bottom-1 right-3 w-32 h-32 text-white/[0.04] -z-10"
+          aria-hidden="true"
+        />
+      )}
+
       {/* Tech Chips */}
-      <div className="px-7 flex-1 overflow-hidden">
+      <div className="px-7">
         <div className="flex flex-wrap gap-2.5">
           {cat.data.map((tech, i) => (
             <TechChip key={i} tech={tech} />
@@ -451,12 +467,28 @@ function StackCard({ cat, depth, total, isTop, onDragEnd, onClick }) {
         </div>
       </div>
 
-      {/* Bottom Hint */}
+      {/* Footer — top card only */}
       {isTop && (
-        <div className="px-7 pb-6 pt-2 mt-auto text-center shrink-0">
-          <p className="text-[11px] tracking-widest font-body text-text-muted">
-            Swipe left/right to navigate
-          </p>
+        <div className="mt-auto px-7 pb-5 pt-3 shrink-0">
+          <div className="flex items-center justify-between gap-4 border-t border-border-primary/60 pt-4">
+            <span className="text-[10px] tracking-[0.22em] font-body text-text-muted">
+              {String(cat.data.length).padStart(2, '0')} TECHNOLOGIES
+            </span>
+            <div className="flex items-center gap-2 text-text-muted">
+              <motion.span
+                className="flex items-center"
+                animate={{ x: [-2, 2, -2] }}
+                transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+                aria-hidden="true"
+              >
+                <ChevronLeft size={12} />
+                <ChevronRight size={12} />
+              </motion.span>
+              <span className="text-[9px] tracking-[0.2em] font-body uppercase">
+                Swipe<span className="hidden sm:inline"> to navigate</span>
+              </span>
+            </div>
+          </div>
         </div>
       )}
     </motion.div>
@@ -494,7 +526,7 @@ function StackView() {
       transition={{ duration: 0.25 }}
       className="flex flex-col items-center w-full max-w-xl mx-auto"
     >
-      <div className="relative w-full" style={{ height: 420 }}>
+      <div className="relative w-full h-[430px] sm:h-[340px]">
         {/* Previous Button (Left) */}
         <button
           onClick={goPrev}
@@ -541,7 +573,7 @@ function StackView() {
                 width: isActive ? 24 : 6,
                 height: 6,
                 borderRadius: 999,
-                background: isActive ? '#B15A2B' : '#262626',
+                background: isActive ? '#A64E24' : '#262626',
               }}
             />
           );
@@ -553,6 +585,9 @@ function StackView() {
 
 /* --- List View Layout --- */
 function ListView() {
+  const totalTech = CATEGORIES.reduce((s, c) => s + c.data.length, 0);
+  const maxCount = Math.max(...CATEGORIES.map((c) => c.data.length));
+
   return (
     <motion.div
       key="list"
@@ -562,76 +597,92 @@ function ListView() {
       transition={{ duration: 0.25 }}
       className="w-full max-w-5xl mx-auto"
     >
-      {/* Table Header */}
-      <div className="flex items-center pb-3 px-5 border-b border-border-primary">
-        <span className="text-[10px] tracking-[0.28em] font-body text-text-muted w-64 shrink-0">
-          CATEGORY
-        </span>
-        <span className="text-[10px] tracking-[0.28em] font-body text-text-muted flex-1">
-          TECHNOLOGIES
-        </span>
-        <span className="text-[10px] tracking-[0.28em] font-body text-text-muted text-right w-20 shrink-0">
-          COUNT
-        </span>
-      </div>
+      <div className="rounded-3xl border border-border-primary bg-bg-primary overflow-hidden">
+        {/* Column Header */}
+        <div className="hidden md:flex items-center gap-5 lg:gap-6 px-8 py-4 border-b border-border-primary/70 bg-white/[0.015]">
+          <span className="text-[10px] tracking-[0.28em] font-body text-text-muted w-[280px] lg:w-[320px] shrink-0">
+            CATEGORY
+          </span>
+          <span className="text-[10px] tracking-[0.28em] font-body text-text-muted flex-1">
+            TECHNOLOGIES
+          </span>
+          <span className="text-[10px] tracking-[0.28em] font-body text-text-muted text-right w-20 lg:w-24 shrink-0">
+            COUNT
+          </span>
+        </div>
 
-      {/* Rows */}
-      {CATEGORIES.map((cat, i) => {
-        const IconComp = cat.iconComp;
-        return (
-          <motion.div
-            key={cat.id}
-            initial={{ opacity: 0, x: -12 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -6 }}
-            transition={{ duration: 0.3, delay: i * 0.05, ease: [0.16, 1, 0.3, 1] }}
-            className="border-b border-border-primary/60 transition-colors duration-200 group"
-            onMouseEnter={e => (e.currentTarget.style.background = 'rgba(255,255,255,0.015)')}
-            onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
-          >
-            <div className="flex flex-col md:flex-row md:items-center py-5 px-5 gap-4">
-              {/* Category Info */}
-              <div className="flex items-center gap-3.5 w-64 shrink-0">
-                <div
-                  className="w-8 h-8 rounded-xl border border-border-primary bg-[#141414] text-accent flex items-center justify-center shrink-0"
-                >
-                  <IconComp className="w-4 h-4" />
+        {/* Rows */}
+        {CATEGORIES.map((cat, i) => {
+          const IconComp = cat.iconComp;
+          const pct = Math.round((cat.data.length / maxCount) * 100);
+
+          return (
+            <motion.div
+              key={cat.id}
+              initial={{ opacity: 0, x: -12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -6 }}
+              transition={{ duration: 0.3, delay: i * 0.05, ease: [0.16, 1, 0.3, 1] }}
+              className="relative group border-b border-border-primary/50 last:border-b-0 transition-colors duration-300 hover:bg-white/[0.02]"
+            >
+              {/* Hover accent rail */}
+              <span className="absolute left-0 top-0 h-full w-[2px] bg-accent scale-y-0 origin-top group-hover:scale-y-100 transition-transform duration-300" />
+
+              <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-5 lg:gap-6 px-6 md:px-8 py-5 md:py-6">
+                {/* Category Info */}
+                <div className="flex items-center gap-4 md:w-[280px] lg:w-[320px] md:shrink-0">
+                  <span className="hidden sm:block w-7 shrink-0 text-right font-heading italic text-lg md:text-xl leading-none text-white/20 transition-colors duration-300 group-hover:text-accent/60">
+                    {cat.id}
+                  </span>
+                  <div className="w-10 h-10 md:w-11 md:h-11 rounded-xl border border-accent/25 bg-accent/[0.08] text-accent flex items-center justify-center shrink-0 shadow-[0_0_14px_rgba(166,78,36,0.12)] transition-all duration-300 group-hover:border-accent/50 group-hover:bg-accent/[0.14]">
+                    <IconComp className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <h4 className="text-base md:text-lg font-heading font-bold text-text-primary leading-tight tracking-tight">
+                      {cat.title}
+                    </h4>
+                    <p className="text-[9px] tracking-[0.18em] font-body text-text-muted uppercase mt-1">
+                      {cat.subtitle}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h4 className="text-sm md:text-base font-nav font-bold text-text-primary leading-tight tracking-tight">
-                    {cat.title}
-                  </h4>
-                  <p className="text-[9px] tracking-[0.18em] font-body text-text-muted uppercase mt-0.5">
-                    {cat.subtitle}
-                  </p>
+
+                {/* Technologies Wrap */}
+                <div className="flex flex-wrap gap-1.5 flex-1 min-w-0">
+                  {cat.data.map((tech, j) => (
+                    <TechChip key={j} tech={tech} sm />
+                  ))}
+                </div>
+
+                {/* Count + Proportional Meter */}
+                <div className="flex md:flex-col items-center md:items-end justify-between md:justify-center gap-2 md:w-20 lg:w-24 md:shrink-0">
+                  <span className="text-[10px] tracking-[0.2em] font-body text-text-muted md:hidden">
+                    TECHNOLOGIES
+                  </span>
+                  <span className="text-sm font-bold font-body text-accent tabular-nums leading-none">
+                    {String(cat.data.length).padStart(2, '0')}
+                  </span>
+                  <span className="hidden md:block w-14 h-[3px] rounded-full bg-white/[0.06] overflow-hidden">
+                    <span
+                      className="block h-full rounded-full bg-accent"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </span>
                 </div>
               </div>
+            </motion.div>
+          );
+        })}
 
-              {/* Technologies Wrap */}
-              <div className="flex flex-wrap gap-1.5 flex-1">
-                {cat.data.map((tech, j) => (
-                  <TechChip key={j} tech={tech} sm />
-                ))}
-              </div>
-
-              {/* Count Badge */}
-              <div className="flex items-center justify-end w-20 shrink-0">
-                <span
-                  className="text-xs font-bold font-body px-2.5 py-1 rounded-lg"
-                  style={{ background: 'rgba(177, 90, 43, 0.12)', color: '#B15A2B' }}
-                >
-                  {String(cat.data.length).padStart(2, '0')}
-                </span>
-              </div>
-            </div>
-          </motion.div>
-        );
-      })}
-
-      {/* Summary Footer */}
-      <div className="flex justify-between px-5 pt-4 text-[10px] tracking-[0.22em] font-body text-text-muted">
-        <span>{CATEGORIES.reduce((s, c) => s + c.data.length, 0)} TOTAL TECHNOLOGIES</span>
-        <span>{CATEGORIES.length} CATEGORIES</span>
+        {/* Summary Footer */}
+        <div className="flex items-center justify-between px-6 md:px-8 py-4 border-t border-border-primary/70 bg-white/[0.015]">
+          <span className="text-[10px] tracking-[0.22em] font-body text-text-muted">
+            {String(totalTech).padStart(2, '0')} TOTAL TECHNOLOGIES
+          </span>
+          <span className="text-[10px] tracking-[0.22em] font-body text-text-muted">
+            {String(CATEGORIES.length).padStart(2, '0')} CATEGORIES
+          </span>
+        </div>
       </div>
     </motion.div>
   );
@@ -639,7 +690,9 @@ function ListView() {
 
 /* --- Main Skills Component --- */
 export default function Skills() {
-  const [view, setView] = useState('grid');
+  const [view, setView] = useState(() =>
+    typeof window !== 'undefined' && window.innerWidth < 768 ? 'stack' : 'grid'
+  );
 
   return (
     <section id="skills" className="relative py-24 md:py-28 px-4 md:px-8 overflow-hidden">
@@ -649,7 +702,7 @@ export default function Skills() {
           {/* Section Tag */}
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-px bg-gradient-to-r from-transparent to-accent" />
-            <span className="text-[10px] md:text-xs uppercase tracking-[0.3em] font-nav text-text-muted">
+            <span className="text-[10px] md:text-xs uppercase tracking-[0.3em] font-body text-text-muted">
               Tech Stack
             </span>
             <div className="w-10 h-px bg-gradient-to-l from-transparent to-accent" />
@@ -657,8 +710,8 @@ export default function Skills() {
 
           {/* Heading using portfolio font-heading consistent with other sections */}
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-heading font-bold text-center leading-[1.18] text-text-primary tracking-tight max-w-4xl">
-            Making apps with modern{' '}
-            <span className="text-accent">technologies</span>
+            Making Apps With Modern{' '}
+            <span className="text-accent">Technologies</span>
           </h2>
         </header>
 

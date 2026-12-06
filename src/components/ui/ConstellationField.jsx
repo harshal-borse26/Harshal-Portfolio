@@ -215,16 +215,6 @@ export default function ConstellationField({
           className="w-full h-full block"
         />
 
-        {/* Ambient Subtle Optical Blooms (Deep & Subdued) */}
-        <div
-          className="absolute top-[18%] -right-[15%] w-[680px] h-[680px] rounded-full pointer-events-none blur-[160px] opacity-10"
-          style={{ background: 'radial-gradient(circle, rgba(175,125,90,0.3) 0%, transparent 70%)' }}
-        />
-        <div
-          className="absolute bottom-[20%] -left-[12%] w-[640px] h-[640px] rounded-full pointer-events-none blur-[160px] opacity-08"
-          style={{ background: 'radial-gradient(circle, rgba(160,118,80,0.25) 0%, transparent 70%)' }}
-        />
-
         {/* Directional Vignettes for Smooth Visual Transitions */}
         <div className="absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-[#050505] via-[#050505]/75 to-transparent pointer-events-none" />
         <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#050505] via-[#050505]/85 to-transparent pointer-events-none" />

@@ -31,14 +31,14 @@ import { useEffect, useRef, useState, useCallback } from "react";
 // ─── Palette ──────────────────────────────────────────────────────────────────
 const C = {
   bg: "#050505",
-  orange: "#B15A2B",
+  orange: "#A64E24",
   orangeHex: "177,90,43",
   carBody: "#141419",
   carUpper: "#22222c",
   carLower: "#0a0a0e",
   carHalo: "#3a3a48",
   carVisor: "#d8d8e4",
-  carAccent: "#B15A2B",
+  carAccent: "#A64E24",
   carTire: "#111116",
   carRim: "#1b1b24",
 };
@@ -154,8 +154,8 @@ function drawDistantHaze(ctx, W, H, vpX, vpY, isMobile) {
   const hazeR = W * (isMobile ? 0.28 : 0.38);
   const safeY = Math.max(10, vpY);
   const haze = ctx.createRadialGradient(vpX, safeY, 0, vpX, safeY, hazeR);
-  haze.addColorStop(0, "rgba(177, 90, 43, 0.055)");
-  haze.addColorStop(0.35, "rgba(177, 90, 43, 0.015)");
+  haze.addColorStop(0, "rgba(166, 78, 36, 0.055)");
+  haze.addColorStop(0.35, "rgba(166, 78, 36, 0.015)");
   haze.addColorStop(1, "rgba(5, 5, 5, 0)");
 
   ctx.save();
@@ -495,7 +495,7 @@ function drawTechnicalPanel(ctx, right, W, H, isTablet) {
   const lh = (ph * 0.76) / lines.length;
   lines.forEach((ln, li) => {
     const isLast = li === lines.length - 1;
-    ctx.fillStyle = isLast ? '#B15A2B' : '#8b8b9c';
+    ctx.fillStyle = isLast ? '#A64E24' : '#8b8b9c';
     ctx.globalAlpha = (isLast ? 0.60 : 0.34) * dim;
     ctx.fillText(ln, lx, ly);
     ly += lh;
@@ -1007,7 +1007,7 @@ function drawCar(ctx, x, y, angle, scale, alpha, s = 0.5) {
   const RIM_COLOR = '#1a1a26';  // Aero rim face
   const WING_DARK = '#0e0e18';  // Wing surfaces
   const WING_MID = '#181826';  // Wing upper face
-  const ACC = '#B15A2B';  // Portfolio orange
+  const ACC = '#A64E24';  // Portfolio orange
 
   // ════════════════════════════════════════════════════════════════════════
   // 1. GROUND SHADOW  (soft ellipse under the whole car)
@@ -1847,7 +1847,7 @@ export default function HeroRacingBackground() {
             <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 10 }}>
               <div style={{
                 width: 6, height: 6, borderRadius: "50%",
-                background: "#B15A2B",
+                background: "#A64E24",
                 boxShadow: "0 0 7px rgba(177,90,43,0.85)",
                 flexShrink: 0,
                 animation: "pulse-orange 2s ease-in-out infinite",
@@ -1856,7 +1856,7 @@ export default function HeroRacingBackground() {
                 fontSize: isMobileUI ? 9 : 10,
                 fontWeight: 700,
                 letterSpacing: "0.16em",
-                color: "#B15A2B",
+                color: "#A64E24",
                 textTransform: "uppercase",
               }}>Engineering Run</span>
             </div>
@@ -1922,7 +1922,7 @@ export default function HeroRacingBackground() {
             width: 9,
             height: 9,
             borderRadius: "50%",
-            background: "#B15A2B",
+            background: "#A64E24",
             boxShadow: `0 0 ${panelVisible ? "10px" : "7px"} rgba(177,90,43,${panelVisible ? "0.95" : "0.72"})`,
             transition: "box-shadow 200ms ease",
           }} />

@@ -41,14 +41,14 @@ export default function Projects() {
           <div className="mb-14 sm:mb-16 md:mb-20 text-center lg:text-left">
             <div className="flex items-center justify-center lg:justify-start gap-3 mb-3">
               <span className="w-8 h-px bg-accent" />
-              <p className="text-[11px] sm:text-xs uppercase tracking-[0.28em] text-accent font-mono font-medium">
+              <p className="text-[11px] sm:text-xs uppercase tracking-[0.28em] text-accent font-body font-medium">
                 Portfolio // Production Systems
               </p>
             </div>
             <h2 className="text-[clamp(2.5rem,7vw,4.5rem)] font-heading font-bold text-white tracking-tight leading-none">
-              Selected <span className="text-accent italic font-normal font-heading">Projects</span>
+              Selected <span className="font-heading font-bold text-accent">Projects</span>
             </h2>
-            <p className="mt-4 text-sm sm:text-base text-zinc-400 font-nav max-w-2xl font-light mx-auto lg:mx-0 leading-relaxed">
+            <p className="mt-4 text-sm sm:text-base text-zinc-400 font-body font-light max-w-2xl mx-auto lg:mx-0 leading-relaxed">
               Curated full-stack applications, collaborative workflows, and distributed cloud architectures engineered with modern technical stacks.
             </p>
           </div>
