@@ -7,4 +7,9 @@ export default defineConfig({
   optimizeDeps: {
     force: true,
   },
+  server: {
+    proxy: {
+      "/api": "http://localhost:5000",
+    },
+  },
 })
