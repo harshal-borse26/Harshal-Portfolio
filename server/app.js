@@ -1,5 +1,6 @@
 import express from "express";
 import photosRoutes from "./routes/photos.routes.js";
+import contactRoutes from "./routes/contact.routes.js";
 
 const app = express();
 
@@ -14,6 +15,7 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/photos", photosRoutes);
+app.use("/api/contact", contactRoutes);
 
 app.use("/api", (req, res) => {
   res.status(404).json({ error: "Not found" });
