@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiMenu, FiX, FiArrowUpRight } from "react-icons/fi";
 
-const links = ["Home", "About", "Projects", "Skills", "Journey", "Contact"];
+const links = ["Home", "About", "Projects", "Skills", "Journey", "Archive", "Contact"];
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);

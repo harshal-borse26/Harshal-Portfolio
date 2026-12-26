@@ -4,6 +4,7 @@ import About from "./components/sections/About";
 import Projects from "./components/sections/Projects";
 import Skills from "./components/sections/Skills/index"; 
 import Journey from "./components/sections/Journey";
+import Archive from "./components/sections/Archive";
 import Contact from "./components/sections/Contact";
 import Footer from "./components/layout/Footer";
 import CustomCursor from "./components/ui/CustomCursor";
@@ -24,6 +25,7 @@ export default function App() {
           <Projects />
           <Skills />
           <Journey />
+          <Archive />
           <Contact />
         </div>
       </div>
