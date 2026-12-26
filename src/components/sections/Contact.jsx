@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { FiMail, FiLinkedin, FiGithub, FiDownload, FiArrowUpRight } from "react-icons/fi";
 import ScrollReveal from "../ui/ScrollReveal";
@@ -49,6 +50,61 @@ const cardVariants = {
 };
 
 export default function Contact() {
+  const [form, setForm] = useState({ name: "", email: "", message: "", website: "" });
+  const [sending, setSending] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const fallbackError =
+      "Unable to send your message right now. Please email borseh47@gmail.com directly.";
+
+    const name = form.name.trim();
+    const email = form.email.trim();
+    const message = form.message.trim();
+
+    if (
+      name.length < 2 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      message.length < 5
+    ) {
+      setSuccess(false);
+      setError("Please provide a valid name, email, and message.");
+      return;
+    }
+
+    setSending(true);
+    setSuccess(false);
+    setError("");
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, message, website: form.website }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || fallbackError);
+      }
+      setForm({ name: "", email: "", message: "", website: "" });
+      setSuccess(true);
+    } catch (err) {
+      setError(err instanceof TypeError ? fallbackError : err.message || fallbackError);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const inputClassName =
+    "w-full bg-bg-primary/80 border border-border-primary/80 rounded-xl px-4 py-3 font-body text-[15px] text-text-primary placeholder:text-text-muted transition-colors duration-300 focus:outline-none focus:border-accent/60 disabled:opacity-60";
+
   return (
     <section id="contact" className="relative py-24 md:py-32 lg:py-36 overflow-hidden">
       <div className="max-w-5xl mx-auto px-6 md:px-10 lg:px-12">
@@ -116,6 +172,77 @@ export default function Contact() {
             </motion.div>
           ))}
         </motion.div>
+
+        {/* Contact form */}
+        <ScrollReveal>
+          <form
+            onSubmit={handleSubmit}
+            noValidate
+            className="mt-12 md:mt-16 bg-bg-card/60 backdrop-blur-md border border-border-primary/60 rounded-2xl p-6 md:p-7"
+          >
+            <p className="text-[10px] text-text-muted uppercase tracking-[0.2em] font-nav font-medium mb-5">
+              Send a message
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <input
+                type="text"
+                name="name"
+                value={form.name}
+                onChange={handleChange}
+                placeholder="Your name"
+                disabled={sending}
+                autoComplete="name"
+                className={inputClassName}
+              />
+              <input
+                type="email"
+                name="email"
+                value={form.email}
+                onChange={handleChange}
+                placeholder="Your email"
+                disabled={sending}
+                autoComplete="email"
+                className={inputClassName}
+              />
+            </div>
+            <textarea
+              name="message"
+              value={form.message}
+              onChange={handleChange}
+              placeholder="Your message"
+              rows={5}
+              disabled={sending}
+              className={`${inputClassName} mt-5 resize-none`}
+            />
+            <input
+              type="text"
+              name="website"
+              value={form.website}
+              onChange={handleChange}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="sr-only"
+            />
+            <button
+              type="submit"
+              disabled={sending}
+              className="mt-6 w-full sm:w-auto px-8 h-12 bg-accent text-white rounded-xl font-body font-medium text-sm uppercase tracking-wider hover:bg-accent-hover transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {sending ? "Sending..." : "Send Message"}
+            </button>
+            {success && (
+              <p className="mt-4 font-body text-[15px] text-emerald-500" role="status">
+                Thanks — your message has been sent.
+              </p>
+            )}
+            {error && (
+              <p className="mt-4 font-body text-[15px] text-red-400" role="alert">
+                {error}
+              </p>
+            )}
+          </form>
+        </ScrollReveal>
 
         {/* Premium Status Widget */}
         <ScrollReveal>
