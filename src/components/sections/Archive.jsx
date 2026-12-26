@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { FiChevronLeft, FiChevronRight, FiX } from "react-icons/fi";
 import ScrollReveal from "../ui/ScrollReveal";
 
@@ -184,9 +185,10 @@ export default function Archive() {
         )}
       </div>
 
-      {selectedPhoto && (
+      {selectedPhoto &&
+        createPortal(
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 md:p-8"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm p-6 sm:p-10"
           onClick={closeLightbox}
           role="dialog"
           aria-modal="true"
@@ -196,7 +198,7 @@ export default function Archive() {
             type="button"
             onClick={closeLightbox}
             aria-label="Close"
-            className="absolute top-4 right-4 md:top-6 md:right-6 z-10 w-11 h-11 flex items-center justify-center rounded-full border border-border-primary bg-bg-card/60 text-white hover:border-accent/60 hover:text-accent transition-colors touch-manipulation"
+            className="fixed top-5 right-5 z-[110] w-11 h-11 flex items-center justify-center rounded-full border border-white/25 bg-black/70 backdrop-blur-sm shadow-lg shadow-black/40 text-white hover:border-accent/60 hover:text-accent transition-colors touch-manipulation"
           >
             <FiX size={22} />
           </button>
@@ -232,14 +234,15 @@ export default function Archive() {
             <img
               src={selectedPhoto.fullUrl}
               alt={selectedPhoto.category || "Archive photo"}
-              className="max-h-[85vh] max-w-full w-auto object-contain rounded-2xl border border-border-primary/60"
+              className="max-h-[80vh] max-w-[90vw] w-auto object-contain rounded-2xl border border-border-primary/60"
             />
             <span className="px-3 py-1 rounded-full bg-bg-card/60 backdrop-blur-sm border border-accent/30 text-[10px] font-nav font-medium uppercase tracking-widest text-accent">
               {selectedPhoto.category || "archive"}
             </span>
           </div>
-        </div>
-      )}
+        </div>,
+        document.body
+        )}
     </section>
   );
 }
