@@ -1,6 +1,7 @@
 import express from "express";
 import { connectDB } from "../config/db.js";
 import Message from "../models/Message.js";
+import { recordConversionEvent } from "./analytics.routes.js";
 
 const router = express.Router();
 
@@ -41,6 +42,8 @@ router.post("/", async (req, res) => {
       email: email.trim(),
       message: message.trim(),
     });
+    // Privacy-safe conversion event — silent internally, never affects the response.
+    await recordConversionEvent(req);
     return res.status(201).json({ ok: true, id: doc._id });
   } catch (err) {
     console.error(err.message);

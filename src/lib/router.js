@@ -7,9 +7,10 @@ function normalizePath(pathname) {
 }
 
 export function getRoute() {
-  return normalizePath(window.location.pathname) === "/archive"
-    ? "/archive"
-    : "/";
+  const path = normalizePath(window.location.pathname);
+  if (path === "/archive") return "/archive";
+  if (path === "/admin" || path.startsWith("/admin/")) return "/admin";
+  return "/";
 }
 
 export function getHash() {
