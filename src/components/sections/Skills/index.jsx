@@ -1,7 +1,7 @@
 import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import {
   motion, AnimatePresence, animate,
-  useSpring, useMotionValue, useTransform, useMotionTemplate, useReducedMotion,
+  useSpring, useMotionValue, useTransform, useMotionTemplate, useReducedMotion, useInView,
 } from 'framer-motion';
 import {
   Layers, LayoutGrid, List, ChevronLeft, ChevronRight, ArrowRight
@@ -239,7 +239,7 @@ function ViewSwitcher({ active, onChange }) {
             onClick={() => onChange(id)}
             aria-label={label + ' view'}
             aria-pressed={isActive}
-            className="relative p-2 md:p-2.5 rounded-xl text-xs font-semibold focus:outline-none transition-colors duration-200"
+            className={`relative p-2 md:p-2.5 rounded-xl text-xs font-semibold focus:outline-none transition-colors duration-200 ${id === 'grid' ? 'hidden md:inline-flex' : 'inline-flex'}`}
             style={{ color: isActive ? '#050505' : '#6B7280' }}
           >
             {isActive && (
@@ -911,134 +911,270 @@ function StageView() {
 }
 
 /* --- Stack View Components (Layered card deck) --- */
-const SPRING = { type: 'spring', stiffness: 280, damping: 26, mass: 0.8 };
+const STACK_SPRING = { type: 'spring', stiffness: 300, damping: 30, mass: 0.85 };
 
-function stackTransform(depth, total) {
-  if (depth === 0) {
-    return { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1, zIndex: 30 };
-  }
-  const isOdd = depth % 2 === 1;
-  const factor = Math.ceil(depth / 2);
-  const sign = isOdd ? 1 : -1;
-  return {
-    x: sign * factor * 15,
-    y: -depth * 5,
-    scale: Math.max(0.88, 1 - depth * 0.025),
-    rotate: sign * factor * 2.6,
-    opacity: Math.max(0.3, 1 - depth * 0.12),
-    zIndex: total - depth,
-  };
+function stackTransform(depth) {
+  if (depth === 0) return { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1, zIndex: 30 };
+  if (depth === 1) return { x: 4, y: -2, scale: 0.98, rotate: 2.0, opacity: 1, zIndex: 25 };
+  if (depth === 2) return { x: 7, y: -4, scale: 0.96, rotate: 4.0, opacity: 1, zIndex: 20 };
+  if (depth === 3) return { x: 10, y: -6, scale: 0.94, rotate: 5.8, opacity: 0.92, zIndex: 15 };
+  if (depth === 4) return { x: 12, y: -8, scale: 0.92, rotate: 7.4, opacity: 0.78, zIndex: 10 };
+  return { x: 14, y: -9, scale: 0.90, rotate: 8.8, opacity: 0.62, zIndex: 5 };
 }
 
-function StackCard({ cat, depth, total, isTop, onDragEnd, onClick }) {
-  const tr = stackTransform(depth, total);
+function StackCard({ cat, depth, active, total, isTop, onDragEnd, onClick, revealProgress, shouldNudge, onInteract }) {
+  const tr = stackTransform(depth);
   const IconComp = cat.iconComp;
+  const reduceMotion = useReducedMotion();
+  const isSmall = useMemo(
+    () => typeof window !== 'undefined' && window.innerWidth < 640,
+    []
+  );
 
-  return (
-    <motion.div
-      drag={isTop ? 'x' : false}
-      dragConstraints={{ left: -160, right: 160 }}
-      dragElastic={0.15}
-      onDragEnd={onDragEnd}
-      onClick={isTop ? undefined : onClick}
-      initial={false}
-      animate={{
-        x: tr.x,
-        y: tr.y,
-        scale: tr.scale,
-        rotate: tr.rotate,
-        opacity: tr.opacity,
-        zIndex: tr.zIndex,
-      }}
-      transition={SPRING}
-      className="absolute inset-0 rounded-3xl border flex flex-col overflow-hidden select-none bg-bg-primary"
-      style={{
-        borderColor: isTop ? '#A64E24' : '#242424',
-        cursor: isTop ? 'grab' : 'pointer',
-        boxShadow: isTop
-          ? '0 0 0 1px rgba(166,78,36,0.35), 0 24px 64px rgba(0,0,0,0.85)'
-          : '0 8px 30px rgba(0,0,0,0.5)',
-      }}
-    >
-      {/* Top-left Corner Bracket */}
-      <div className="absolute -top-[1px] -left-[1px] w-5 h-5 pointer-events-none">
-        <div className="absolute top-0 left-0 w-4 h-[2px] bg-accent rounded-tl shadow-[0_0_8px_#A64E24]" />
-        <div className="absolute top-0 left-0 w-[2px] h-4 bg-accent rounded-tl shadow-[0_0_8px_#A64E24]" />
-      </div>
+  // Layer B drag state — kept entirely off the Layer A stack positioner.
+  // Each card owns its OWN dragX (never shared — sharing flashes the newly
+  // promoted top card at the previous card's offset).
+  const dragX = useMotionValue(0);
+  const dragRotate = useTransform(dragX, [-180, 0, 180], [-9, 0, 9]);
 
-      {/* Header */}
-      <div className="px-7 pt-6 pb-3 shrink-0">
-        <div className="flex items-start justify-between gap-3 mb-4">
-          <div className="flex items-center gap-3">
-            {isTop && (
-              <div
-                className="w-11 h-11 rounded-xl border border-accent/30 bg-accent/10 text-accent flex items-center justify-center shrink-0 shadow-[0_0_16px_rgba(166,78,36,0.15)]"
-              >
-                <IconComp className="w-5 h-5" />
-              </div>
-            )}
-            <div>
-              {isTop && (
-                <>
-                  <h3 className="text-xl md:text-2xl font-heading font-bold text-text-primary leading-tight tracking-tight">
-                    {cat.title}
-                  </h3>
-                  <p className="text-[10px] tracking-[0.2em] font-body text-text-muted uppercase mt-0.5">
-                    {cat.subtitle}
-                  </p>
-                </>
-              )}
-            </div>
+  useEffect(() => {
+    if (!isTop) {
+      const ctrl = animate(dragX, 0, STACK_SPRING);
+      return () => ctrl.stop();
+    }
+    return undefined;
+  }, [isTop, dragX]);
+
+  // Live drag-linked reveal: while THIS card is top, mirror |dragX| into the
+  // shared revealProgress so the next card underneath illuminates in real time.
+  useEffect(() => {
+    if (!isTop) return undefined;
+    return dragX.on('change', (v) => {
+      revealProgress.set(Math.min(1, Math.abs(v) / 130));
+    });
+  }, [isTop, dragX, revealProgress]);
+
+  const nextScrimOpacity = useTransform(revealProgress, [0, 1], [0.56, 0.12]);
+
+  // One-time onboarding peek nudge (cancelled by first pointer interaction).
+  useEffect(() => {
+    if (!shouldNudge || reduceMotion) return undefined;
+    let controls;
+    const timer = window.setTimeout(() => {
+      controls = animate(dragX, [0, -28, 0], {
+        duration: 0.8,
+        times: [0, 0.45, 1],
+        ease: [0.22, 1, 0.36, 1],
+      });
+    }, 650);
+    return () => {
+      window.clearTimeout(timer);
+      controls?.stop();
+    };
+  }, [shouldNudge, reduceMotion, dragX]);
+
+  const surfaceStyle = {
+    background:
+      depth === 0 ? '#0a0a0c' : depth === 1 ? '#0d0d11' : depth === 2 ? '#0b0b0e' : '#09090c',
+    borderColor:
+      depth === 0
+        ? 'rgba(217, 95, 36, 0.54)'
+        : depth === 1
+          ? 'rgba(255, 255, 255, 0.16)'
+          : depth === 2
+            ? 'rgba(255, 255, 255, 0.13)'
+            : 'rgba(255, 255, 255, 0.10)',
+    boxShadow:
+      depth === 0
+        ? '0 24px 56px -20px rgba(217, 95, 36, 0.30), 0 20px 44px rgba(0, 0, 0, 0.85)'
+        : depth === 1
+          ? '0 10px 28px rgba(0, 0, 0, 0.65)'
+          : 'none',
+  };
+
+  const headerEl = (
+    <div className="relative z-10 px-6 sm:px-7 pt-6 pb-3 shrink-0">
+      <div className="flex items-start justify-between gap-3 mb-4">
+        <div className="flex items-center gap-3 min-w-0">
+          <div
+            className="w-11 h-11 rounded-xl border flex items-center justify-center shrink-0"
+            style={
+              isTop
+                ? {
+                    borderColor: 'rgba(217, 95, 36, 0.42)',
+                    background: 'rgba(217, 95, 36, 0.10)',
+                    color: '#d95f24',
+                    boxShadow: '0 0 16px rgba(217, 95, 36, 0.16)',
+                  }
+                : {
+                    borderColor: 'rgba(255,255,255,0.08)',
+                    background: 'rgba(255,255,255,0.03)',
+                    color: '#71717A',
+                  }
+            }
+          >
+            <IconComp className="w-5 h-5" />
           </div>
-          {isTop && (
-            <span className="text-xs font-bold font-body text-accent pt-1">
+          <div className="min-w-0">
+            <h3 className="text-xl md:text-2xl font-heading font-bold text-text-primary leading-tight tracking-tight">
+              {cat.title}
+            </h3>
+            <p className="text-[10px] tracking-[0.2em] font-body text-text-muted uppercase mt-0.5">
+              {cat.subtitle}
+            </p>
+          </div>
+        </div>
+        {isTop ? (
+          <span className="flex items-center gap-1.5 shrink-0 pt-1.5">
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 rounded-full"
+              style={{ background: '#d95f24', boxShadow: '0 0 8px rgba(217, 95, 36, 0.9)' }}
+            />
+            <span className="text-xs font-bold font-body" style={{ color: '#d95f24' }}>
               {cat.id}
             </span>
-          )}
-        </div>
+          </span>
+        ) : (
+          <span className="text-xs font-bold font-body text-text-muted pt-1 shrink-0">
+            {cat.id}
+          </span>
+        )}
       </div>
+    </div>
+  );
 
-      {/* Faint oversized category glyph watermark */}
+  const chipsEl = (
+    <div className="relative z-10 px-6 sm:px-7">
+      <div className="flex flex-wrap gap-1.5 sm:gap-2">
+        {cat.data.map((tech, i) => (
+          <TechChip key={i} tech={tech} sm={isSmall} />
+        ))}
+      </div>
+    </div>
+  );
+
+  const footerEl = (
+    <div className="relative z-10 mt-auto px-6 sm:px-7 pb-5 pt-3 shrink-0">
       {isTop && (
-        <IconComp
-          className="pointer-events-none absolute -bottom-1 right-3 w-32 h-32 text-white/[0.04] -z-10"
+        <div
           aria-hidden="true"
-        />
-      )}
-
-      {/* Tech Chips */}
-      <div className="px-7">
-        <div className="flex flex-wrap gap-2.5">
-          {cat.data.map((tech, i) => (
-            <TechChip key={i} tech={tech} />
-          ))}
+          className="relative mb-4 h-[2px] overflow-hidden rounded-full bg-white/[0.08]"
+        >
+          <div
+            className="h-full rounded-full transition-[width] duration-300 ease-out"
+            style={{ width: `${((active + 1) / total) * 100}%`, background: '#d95f24' }}
+          />
         </div>
-      </div>
-
-      {/* Footer — top card only */}
-      {isTop && (
-        <div className="mt-auto px-7 pb-5 pt-3 shrink-0">
-          <div className="flex items-center justify-between gap-4 border-t border-border-primary/60 pt-4">
-            <span className="text-[10px] tracking-[0.22em] font-body text-text-muted">
-              {String(cat.data.length).padStart(2, '0')} TECHNOLOGIES
+      )}
+      <div
+        className={`flex items-center justify-between gap-4 pt-4 ${isTop ? '' : 'border-t border-white/[0.08]'}`}
+      >
+        <span className="text-[10px] tracking-[0.22em] font-body text-text-muted">
+          {String(cat.data.length).padStart(2, '0')} TECHNOLOGIES
+        </span>
+        {isTop ? (
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#d95f24]/30 bg-[#d95f24]/[0.08] px-2.5 py-1 text-[#d95f24]">
+            <motion.span
+              className="flex items-center"
+              animate={reduceMotion ? undefined : { x: [-2, 2, -2] }}
+              transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+              aria-hidden="true"
+            >
+              <ChevronLeft size={11} />
+              <ChevronRight size={11} />
+            </motion.span>
+            <span className="text-[9px] tracking-[0.18em] font-body font-semibold uppercase text-text-primary/85">
+              Swipe<span className="hidden sm:inline"> / Drag</span>
             </span>
-            <div className="flex items-center gap-2 text-text-muted">
-              <motion.span
-                className="flex items-center"
-                animate={{ x: [-2, 2, -2] }}
-                transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-                aria-hidden="true"
-              >
-                <ChevronLeft size={12} />
-                <ChevronRight size={12} />
-              </motion.span>
-              <span className="text-[9px] tracking-[0.2em] font-body uppercase">
-                Swipe<span className="hidden sm:inline"> to navigate</span>
-              </span>
-            </div>
           </div>
-        </div>
-      )}
+        ) : (
+          <div className="flex items-center gap-2 text-text-muted">
+            <span className="text-[9px] tracking-[0.2em] font-body uppercase">
+              Swipe<span className="hidden sm:inline"> to navigate</span>
+            </span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    /* Layer A — outer stack positioner (never drags, never rotates) */
+    <motion.div
+      initial={false}
+      animate={{ x: tr.x, y: tr.y, scale: tr.scale, rotate: tr.rotate, opacity: tr.opacity }}
+      transition={STACK_SPRING}
+      style={{
+        zIndex: tr.zIndex,
+        transformOrigin: '50% 50%',
+        pointerEvents: isTop || depth === 1 ? 'auto' : 'none',
+      }}
+      className="absolute inset-0 will-change-transform"
+    >
+      {/* Layer B — inner draggable card surface */}
+      <motion.div
+        drag={isTop ? 'x' : false}
+        dragConstraints={{ left: 0, right: 0 }}
+        dragElastic={0.42}
+        dragSnapToOrigin
+        onDragEnd={isTop ? onDragEnd : undefined}
+        onPointerDown={isTop ? onInteract : undefined}
+        onClick={!isTop && depth === 1 ? onClick : undefined}
+        style={{
+          x: dragX,
+          rotate: reduceMotion ? 0 : dragRotate,
+          cursor: isTop ? 'grab' : depth === 1 ? 'pointer' : 'default',
+          borderWidth: 1,
+          borderStyle: 'solid',
+          ...surfaceStyle,
+        }}
+        className={`relative flex h-full w-full flex-col overflow-hidden rounded-3xl select-none [touch-action:pan-y] ${isTop ? 'active:cursor-grabbing' : ''}`}
+      >
+        {depth === 0 && (
+          <>
+            {/* Warm top interior sheen */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-[1]"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(217, 95, 36, 0.08) 0%, rgba(217, 95, 36, 0.01) 45%, transparent 72%)',
+              }}
+            />
+            {/* Centered top rim accent gleam */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 z-10 h-px w-28 bg-gradient-to-r from-transparent via-[#d95f24]/80 to-transparent"
+            />
+            {/* Watermark strictly above the footer */}
+            <IconComp
+              className="pointer-events-none absolute bottom-16 right-5 z-0 h-24 w-24 sm:h-28 sm:w-28 text-[#d95f24]/[0.05]"
+              aria-hidden="true"
+            />
+            {headerEl}
+            {chipsEl}
+            {footerEl}
+          </>
+        )}
+
+        {depth === 1 && (
+          <>
+            <div className="pointer-events-none flex h-full flex-col">
+              {headerEl}
+              {chipsEl}
+              {footerEl}
+            </div>
+            <motion.div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-20 rounded-3xl bg-[#050505]"
+              style={{ opacity: nextScrimOpacity }}
+            />
+          </>
+        )}
+
+        {/* depth >= 2: pure empty matte backing shell — nothing rendered */}
+      </motion.div>
     </motion.div>
   );
 }
@@ -1047,23 +1183,46 @@ function StackView() {
   const [active, setActive] = useState(0);
   const total = CATEGORIES.length;
 
-  const goNext = useCallback(() => setActive(a => (a + 1) % total), [total]);
-  const goPrev = useCallback(() => setActive(a => (a - 1 + total) % total), [total]);
+  const deckRef = useRef(null);
+  const isInView = useInView(deckRef, { once: true, amount: 0.55 });
+  const [hasInteracted, setHasInteracted] = useState(false);
+  const markInteracted = useCallback(() => setHasInteracted(true), []);
+
+  // Shared 0..1 drag reveal: top card's dragX drives the next card's scrim.
+  const revealProgress = useMotionValue(0);
+
+  useEffect(() => {
+    revealProgress.set(0);
+  }, [active, revealProgress]);
+
+  const goNext = useCallback(() => {
+    markInteracted();
+    setActive(a => (a + 1) % total);
+  }, [total, markInteracted]);
+  const goPrev = useCallback(() => {
+    markInteracted();
+    setActive(a => (a - 1 + total) % total);
+  }, [total, markInteracted]);
 
   function handleDragEnd(_, info) {
-    if (info.offset.x < -60) goNext();
-    else if (info.offset.x > 60) goPrev();
+    if (info.offset.x < -55 || info.velocity.x < -350) goNext();
+    else if (info.offset.x > 55 || info.velocity.x > 350) goPrev();
   }
 
-  const ordered = useMemo(
-    () =>
-      Array.from({ length: total }, (_, i) => ({
-        cat: CATEGORIES[(active + i) % total],
-        depth: i,
-        isTop: i === 0,
-      })),
-    [active, total]
-  );
+  const handleKeyDown = (e) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      goNext();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      goPrev();
+    }
+  };
+
+  const nextCat = CATEGORIES[(active + 1) % total];
+
+  const navButtonClass =
+    'flex min-w-[44px] min-h-[44px] w-11 h-11 items-center justify-center rounded-full border border-white/10 text-text-secondary transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d95f24]/70 active:scale-95 active:border-[#d95f24]/80 [@media(hover:hover)]:hover:border-[#d95f24]/60 [@media(hover:hover)]:hover:text-white touch-manipulation';
 
   return (
     <motion.div
@@ -1072,61 +1231,107 @@ function StackView() {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.25 }}
-      className="flex flex-col items-center w-full max-w-xl mx-auto"
+      className="flex flex-col items-center w-full max-w-[332px] sm:max-w-xl mx-auto"
     >
-      <div className="relative w-full h-[430px] sm:h-[340px]">
-        {/* Previous Button (Left) */}
+      {/* Deck (symmetric vertical padding clears fanned corners top + bottom) */}
+      <div ref={deckRef} className="relative w-full py-5 sm:py-6">
+        <div
+          className="relative w-full h-[335px] sm:h-[320px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d95f24]/70 rounded-3xl"
+          tabIndex={0}
+          role="region"
+          aria-label="Tech stack deck — drag or use arrow keys to navigate"
+          onKeyDown={handleKeyDown}
+        >
+          {/* Fixed DOM order 0..5 — layering comes from stackTransform zIndex only */}
+          {CATEGORIES.map((cat, i) => {
+            const depth = (i - active + total) % total;
+            return (
+              <StackCard
+                key={cat.id}
+                cat={cat}
+                depth={depth}
+                active={active}
+                total={total}
+                isTop={depth === 0}
+                onDragEnd={handleDragEnd}
+                onClick={() => setActive(i)}
+                revealProgress={revealProgress}
+                shouldNudge={isInView && !hasInteracted && depth === 0 && active === 0}
+                onInteract={markInteracted}
+              />
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Bottom dock: arrows flanking dot indicators */}
+      <div className="mt-6 flex items-center gap-3 sm:gap-4">
         <button
+          type="button"
           onClick={goPrev}
-          aria-label="Previous card"
-          className="absolute -left-5 md:-left-7 top-1/2 -translate-y-1/2 z-40 w-9 h-9 rounded-full border border-border-primary bg-bg-secondary/95 text-text-primary flex items-center justify-center transition-all duration-200 focus:outline-none shadow-xl hover:border-accent hover:text-accent"
+          aria-label="Previous skill category"
+          className={navButtonClass}
         >
-          <ChevronLeft size={16} />
+          <ChevronLeft size={18} />
         </button>
 
-        {/* Stacked Cards */}
-        {ordered.slice().reverse().map(({ cat, depth, isTop }) => (
-          <StackCard
-            key={cat.id}
-            cat={cat}
-            depth={depth}
-            total={total}
-            isTop={isTop}
-            onDragEnd={handleDragEnd}
-            onClick={() => setActive((active + depth) % total)}
-          />
-        ))}
+        <div className="flex items-center gap-1.5" role="tablist" aria-label="Tech categories">
+          {CATEGORIES.map((cat, i) => {
+            const isActive = i === active;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-label={`Show ${cat.title}`}
+                onClick={() => {
+                  markInteracted();
+                  setActive(i);
+                }}
+                className="flex h-11 min-w-[24px] items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d95f24]/70 touch-manipulation"
+              >
+                <span
+                  className="block h-[6px] rounded-full transition-all duration-300 ease-out"
+                  style={{
+                    width: isActive ? 26 : 6,
+                    background: isActive ? '#d95f24' : '#262626',
+                  }}
+                />
+              </button>
+            );
+          })}
+        </div>
 
-        {/* Next Button (Right) */}
         <button
+          type="button"
           onClick={goNext}
-          aria-label="Next card"
-          className="absolute -right-5 md:-right-7 top-1/2 -translate-y-1/2 z-40 w-9 h-9 rounded-full border border-border-primary bg-bg-secondary/95 text-text-primary flex items-center justify-center transition-all duration-200 focus:outline-none shadow-xl hover:border-accent hover:text-accent"
+          aria-label="Next skill category"
+          className={navButtonClass}
         >
-          <ChevronRight size={16} />
+          <ChevronRight size={18} />
         </button>
       </div>
 
-      {/* Dot Indicators */}
-      <div className="flex items-center gap-2 mt-8">
-        {CATEGORIES.map((_, i) => {
-          const isActive = i === active;
-          return (
-            <button
-              key={i}
-              onClick={() => setActive(i)}
-              aria-label={'Jump to card ' + (i + 1)}
-              className="transition-all duration-300 focus:outline-none"
-              style={{
-                width: isActive ? 24 : 6,
-                height: 6,
-                borderRadius: 999,
-                background: isActive ? '#A64E24' : '#262626',
-              }}
-            />
-          );
-        })}
+      {/* Metadata line */}
+      <div className="mt-3 flex items-center gap-3 font-jetbrains text-text-muted">
+        <span className="whitespace-nowrap text-[9.5px] sm:text-[10px] tracking-[0.14em] sm:tracking-[0.2em] tabular-nums">
+          {String(active + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+        </span>
+        <span aria-hidden="true" className="h-3 w-px shrink-0 bg-[#d95f24]/50" />
+        <button
+          type="button"
+          onClick={goNext}
+          className="whitespace-nowrap text-[9.5px] sm:text-[10px] tracking-[0.14em] sm:tracking-[0.2em] uppercase text-text-muted transition-colors duration-200 hover:text-[#d95f24] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d95f24]/70 rounded"
+          aria-label={`Next: ${nextCat.title}`}
+        >
+          Next: {nextCat.title}
+        </button>
       </div>
+
+      <span className="sr-only" aria-live="polite">
+        {CATEGORIES[active].title} selected, category {String(active + 1).padStart(2, '0')} of {String(total).padStart(2, '0')}
+      </span>
     </motion.div>
   );
 }
@@ -1241,6 +1446,18 @@ export default function Skills() {
   const [view, setView] = useState(() =>
     typeof window !== 'undefined' && window.innerWidth < 768 ? 'stack' : 'grid'
   );
+
+  // The 3D Stage toggle is hidden below md — if the viewport shrinks below
+  // 768px while Stage is active, fall back to Stack so the switcher's active
+  // white pill never points at a hidden button.
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const onChange = (e) => {
+      if (!e.matches) setView((v) => (v === 'grid' ? 'stack' : v));
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   return (
     <section id="skills" className="relative py-24 md:py-28 px-4 md:px-8 overflow-hidden">
