@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiMenu, FiX, FiArrowUpRight } from "react-icons/fi";
+import { navigate, navigateToSection, preloadArchivePage } from "../../lib/router";
 
 const links = ["Home", "About", "Projects", "Skills", "Journey", "Archive", "Contact"];
 
-export default function Navbar() {
+export default function Navbar({ route = "/" }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -27,16 +28,21 @@ export default function Navbar() {
   }, [mobileOpen]);
 
   const handleClick = (id) => {
+    const wasMobileOpen = mobileOpen;
     setMobileOpen(false);
-    setTimeout(() => {
-      const targetId = id.toLowerCase();
-      const el =
-        document.getElementById(targetId) ||
-        (targetId === "skills" ? document.getElementById("tech") : null) ||
-        (targetId === "tech" ? document.getElementById("skills") : null);
-      el?.scrollIntoView({ behavior: "smooth" });
-    }, mobileOpen ? 300 : 0);
+
+    if (id === "Archive") {
+      preloadArchivePage();
+      navigate("/archive");
+      return;
+    }
+
+    const go = () => navigateToSection(id);
+    if (wasMobileOpen) setTimeout(go, 300);
+    else go();
   };
+
+  const isArchiveRoute = route === "/archive";
 
   return (
     <>
@@ -53,8 +59,9 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-5 md:px-8 lg:px-10 py-4 flex items-center justify-between">
           {/* Logo */}
           <button
-            onClick={() => handleClick("home")}
+            onClick={() => handleClick("Home")}
             className="group flex items-center gap-1 z-10"
+            aria-label="Harshal Borse — home"
           >
             <span className="text-xl md:text-2xl font-extrabold tracking-tight text-white group-hover:text-accent transition-colors duration-300">
               HARSHAL
@@ -66,16 +73,28 @@ export default function Navbar() {
 
           {/* Desktop links + Resume CTA */}
           <div className="hidden lg:flex items-center gap-10">
-            {links.map((link) => (
-              <button
-                key={link}
-                onClick={() => handleClick(link)}
-                className="relative text-sm font-medium text-text-secondary hover:text-white transition-colors py-2 group"
-              >
-                {link}
-                <span className="absolute -bottom-0.5 left-0 w-0 h-0.5 bg-accent group-hover:w-full transition-all duration-300 rounded-full" />
-              </button>
-            ))}
+            {links.map((link) => {
+              const isActive = link === "Archive" && isArchiveRoute;
+              return (
+                <button
+                  key={link}
+                  onClick={() => handleClick(link)}
+                  onMouseEnter={link === "Archive" ? preloadArchivePage : undefined}
+                  onFocus={link === "Archive" ? preloadArchivePage : undefined}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`relative text-sm font-medium py-2 group transition-colors ${
+                    isActive ? "text-white" : "text-text-secondary hover:text-white"
+                  }`}
+                >
+                  {link}
+                  <span
+                    className={`absolute -bottom-0.5 left-0 h-0.5 bg-accent rounded-full transition-all duration-300 ${
+                      isActive ? "w-full" : "w-0 group-hover:w-full"
+                    }`}
+                  />
+                </button>
+              );
+            })}
             <motion.a
               href="/assets/resume.pdf"
               download="Harshal_Borse_Resume.pdf"
@@ -138,23 +157,37 @@ export default function Navbar() {
             {/* Nav links */}
             <div className="flex-1 flex flex-col justify-center px-8">
               <div className="space-y-1">
-                {links.map((link, i) => (
-                  <motion.button
-                    key={link}
-                    initial={{ opacity: 0, x: 30 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.05 + i * 0.06, duration: 0.3, ease: "easeOut" }}
-                    onClick={() => handleClick(link)}
-                    className="group w-full flex items-center justify-between py-4 border-b border-white/5 last:border-b-0"
-                  >
-                    <span className="text-3xl font-heading font-bold text-text-primary group-hover:text-accent transition-colors duration-200">
-                      {link}
-                    </span>
-                    <span className="w-8 h-8 flex items-center justify-center rounded-full border border-border-primary text-text-muted group-hover:border-accent group-hover:text-accent transition-all duration-200">
-                      <FiArrowUpRight size={14} />
-                    </span>
-                  </motion.button>
-                ))}
+                {links.map((link, i) => {
+                  const isActive = link === "Archive" && isArchiveRoute;
+                  return (
+                    <motion.button
+                      key={link}
+                      initial={{ opacity: 0, x: 30 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.05 + i * 0.06, duration: 0.3, ease: "easeOut" }}
+                      onClick={() => handleClick(link)}
+                      aria-current={isActive ? "page" : undefined}
+                      className="group w-full flex items-center justify-between py-4 border-b border-white/5 last:border-b-0"
+                    >
+                      <span
+                        className={`text-3xl font-heading font-bold transition-colors duration-200 ${
+                          isActive ? "text-accent" : "text-text-primary group-hover:text-accent"
+                        }`}
+                      >
+                        {link}
+                      </span>
+                      <span
+                        className={`w-8 h-8 flex items-center justify-center rounded-full border transition-all duration-200 ${
+                          isActive
+                            ? "border-accent text-accent"
+                            : "border-border-primary text-text-muted group-hover:border-accent group-hover:text-accent"
+                        }`}
+                      >
+                        <FiArrowUpRight size={14} />
+                      </span>
+                    </motion.button>
+                  );
+                })}
               </div>
 
               {/* Resume CTA inside menu */}
