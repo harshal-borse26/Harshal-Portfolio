@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, MotionConfig } from "framer-motion";
-import { FiArrowLeft, FiChevronLeft, FiChevronRight, FiX } from "react-icons/fi";
+import { FiArrowLeft, FiArrowUpRight, FiChevronLeft, FiChevronRight, FiX } from "react-icons/fi";
 import ConstellationField from "../components/ui/ConstellationField";
 import ProgressiveImage from "../components/ui/ProgressiveImage";
 import { getPhotos, preloadImage } from "../lib/photosCache";
@@ -22,6 +22,13 @@ const itemVariants = {
     transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] },
   },
 };
+
+/** Smart non-orphan grid: 1 → centered showcase, 2/4 → balanced 2 cols, else 3 cols. */
+function gridClassForCount(length) {
+  if (length === 1) return "grid grid-cols-1 max-w-3xl mx-auto gap-6";
+  if (length === 2 || length === 4) return "grid grid-cols-1 md:grid-cols-2 gap-6";
+  return "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6";
+}
 
 export default function ArchivePage() {
   const [photos, setPhotos] = useState([]);
@@ -57,6 +64,15 @@ export default function ArchivePage() {
     return ["all", ...unique];
   }, [photos]);
 
+  const categoryCounts = useMemo(() => {
+    const counts = { all: photos.length };
+    photos.forEach((photo) => {
+      const key = (photo.category || "archive").toLowerCase();
+      counts[key] = (counts[key] || 0) + 1;
+    });
+    return counts;
+  }, [photos]);
+
   const filteredPhotos = useMemo(
     () =>
       activeCategory === "all"
@@ -66,6 +82,8 @@ export default function ArchivePage() {
           ),
     [photos, activeCategory]
   );
+
+  const gridClassName = gridClassForCount(filteredPhotos.length);
 
   const isOpen = selectedIndex !== null;
 
@@ -170,7 +188,7 @@ export default function ArchivePage() {
             </button>
 
             <span className="font-jetbrains text-[10px] uppercase tracking-[0.28em] text-text-muted">
-              {countLabel} / {totalLabel} Frames
+              {countLabel} / {totalLabel} Frames · Cloudinary CDN
             </span>
           </div>
 
@@ -218,7 +236,7 @@ export default function ArchivePage() {
                     onClick={() => handleCategoryChange(category)}
                     className={pillClassName(category)}
                   >
-                    {category}
+                    {category} [{String(categoryCounts[category] || 0).padStart(2, "0")}]
                   </button>
                 ))}
               </div>
@@ -235,42 +253,60 @@ export default function ArchivePage() {
                   variants={gridVariants}
                   initial="hidden"
                   animate="visible"
-                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8"
+                  className={gridClassName}
                 >
                   {filteredPhotos.map((photo, index) => {
                     const label = (photo.category || "archive").toUpperCase();
+                    const frameNo = String(index + 1).padStart(2, "0");
                     return (
-                      <motion.button
+                      <motion.article
                         key={photo.id || index}
                         variants={itemVariants}
-                        type="button"
-                        onClick={() => setSelectedIndex(index)}
                         style={{
                           contentVisibility: "auto",
-                          containIntrinsicSize: "auto 280px",
+                          containIntrinsicSize: "auto 340px",
                         }}
-                        aria-label={`View photo in ${label.toLowerCase()}`}
-                        className="group relative block w-full overflow-hidden rounded-2xl border border-border-primary/60 bg-bg-card/60 text-left transition-colors duration-300 hover:border-accent/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent touch-manipulation"
+                        className="group relative w-full overflow-hidden rounded-2xl border border-white/10 bg-[#0a0a0c] transition-colors duration-300 hover:border-accent/40"
                       >
-                        <ProgressiveImage
-                          src={photo.thumbUrl}
-                          blurSrc={photo.blurUrl}
-                          alt={`${label} archive photograph`}
-                          priority={index < 3}
-                          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                          className="aspect-[4/3] w-full"
-                          imgClassName="transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                        />
+                        <motion.button
+                          type="button"
+                          onClick={() => setSelectedIndex(index)}
+                          aria-label={`View photo in ${label.toLowerCase()}`}
+                          className="block w-full cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent touch-manipulation"
+                        >
+                          <ProgressiveImage
+                            src={photo.thumbUrl}
+                            blurSrc={photo.blurUrl}
+                            alt={`${label} archive photograph`}
+                            priority={index < 3}
+                            sizes={
+                              filteredPhotos.length === 1
+                                ? "(min-width: 768px) 768px, 100vw"
+                                : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                            }
+                            className="aspect-[4/3] w-full"
+                            imgClassName="transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                          />
 
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-
-                        <span className="pointer-events-none absolute bottom-3 left-3 rounded-full border border-white/10 bg-black/65 px-3 py-1 font-jetbrains text-[10px] font-medium uppercase tracking-widest text-white opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100">
-                          {label}
-                        </span>
-                        <span className="pointer-events-none absolute right-3 top-3 rounded-full border border-white/10 bg-black/55 px-2 py-0.5 font-jetbrains text-[9px] tracking-[0.18em] text-white/70 opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100">
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                      </motion.button>
+                          {/* Technical bottom strip */}
+                          <span className="flex items-center justify-between gap-3 border-t border-white/[0.06] bg-[#0a0a0c] px-4 py-3">
+                            <span className="font-jetbrains text-[10px] font-medium uppercase tracking-[0.22em] text-text-secondary">
+                              {frameNo} <span className="text-accent">//</span> {label}
+                            </span>
+                            <span className="flex items-center gap-2 font-jetbrains text-[10px] tracking-[0.14em] text-text-muted">
+                              {photo.width && photo.height ? (
+                                <span className="tabular-nums">
+                                  {photo.width} × {photo.height}
+                                </span>
+                              ) : null}
+                              <FiArrowUpRight
+                                size={13}
+                                className="text-text-muted transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
+                              />
+                            </span>
+                          </span>
+                        </motion.button>
+                      </motion.article>
                     );
                   })}
                 </motion.div>
@@ -297,6 +333,16 @@ export default function ArchivePage() {
               >
                 <FiX size={22} />
               </button>
+
+              <div
+                className="fixed left-5 top-5 z-[110] rounded-full border border-white/15 bg-black/70 px-3.5 py-2 font-jetbrains text-[10px] uppercase tracking-[0.22em] text-text-secondary backdrop-blur-sm"
+                aria-live="polite"
+              >
+                Frame {String(selectedIndex + 1).padStart(2, "0")} /{" "}
+                {String(filteredPhotos.length).padStart(2, "0")}
+                <span className="text-accent"> · </span>
+                {activeCategoryLabel}
+              </div>
 
               <button
                 type="button"
@@ -334,14 +380,14 @@ export default function ArchivePage() {
                     src={activePhoto.thumbUrl}
                     alt=""
                     aria-hidden="true"
-                    className="max-h-[80vh] max-w-[90vw] w-auto rounded-2xl border border-border-primary/60 object-contain"
+                    className="max-h-[72vh] max-w-[90vw] w-auto rounded-2xl border border-border-primary/60 object-contain"
                   />
                   <img
                     key={activePhoto.fullUrl}
                     src={activePhoto.fullUrl}
                     alt={`${activeCategoryLabel} archive photograph`}
                     onLoad={() => setLoadedFullSrc(activePhoto.fullUrl)}
-                    className={`absolute inset-0 h-full w-full max-h-[80vh] max-w-[90vw] rounded-2xl object-contain transition-opacity duration-500 ease-out ${
+                    className={`absolute inset-0 h-full w-full max-h-[72vh] max-w-[90vw] rounded-2xl object-contain transition-opacity duration-500 ease-out ${
                       loadedFullSrc === activePhoto.fullUrl ? "opacity-100" : "opacity-0"
                     }`}
                   />
@@ -356,6 +402,45 @@ export default function ArchivePage() {
                     {String(filteredPhotos.length).padStart(2, "0")}
                   </span>
                 </div>
+
+                {/* Filmstrip thumbnail bar */}
+                {filteredPhotos.length > 1 && (
+                  <div
+                    className="flex max-w-[90vw] gap-2 overflow-x-auto px-1 py-1"
+                    role="tablist"
+                    aria-label="Archive filmstrip"
+                  >
+                    {filteredPhotos.map((photo, i) => {
+                      const isActiveThumb = i === selectedIndex;
+                      return (
+                        <button
+                          key={photo.id || i}
+                          type="button"
+                          role="tab"
+                          aria-selected={isActiveThumb}
+                          aria-label={`View frame ${i + 1}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedIndex(i);
+                          }}
+                          className={`h-12 w-16 shrink-0 overflow-hidden rounded-lg border transition-all duration-300 touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                            isActiveThumb
+                              ? "border-accent opacity-100 ring-2 ring-accent/70 ring-offset-2 ring-offset-black"
+                              : "border-white/10 opacity-55 hover:opacity-100"
+                          }`}
+                        >
+                          <img
+                            src={photo.thumbUrl}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full object-cover"
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </div>,
             document.body

@@ -1,16 +1,18 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+﻿import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import Navbar from "./components/layout/Navbar";
 import Hero from "./components/sections/Hero";
-import About from "./components/sections/About";
-import Projects from "./components/sections/Projects";
-import Skills from "./components/sections/Skills/index"; 
-import Journey from "./components/sections/Journey";
-import Contact from "./components/sections/Contact";
 import Footer from "./components/layout/Footer";
 import CustomCursor from "./components/ui/CustomCursor";
-import ConstellationField from "./components/ui/ConstellationField";
 import { getHash, getRoute, scrollToSection, subscribe } from "./lib/router";
 
+// Below-the-fold sections are code-split so the initial bundle (Navbar + Hero)
+// paints immediately. simple-icons is imported by name only (tree-shaken).
+const About = lazy(() => import("./components/sections/About"));
+const Projects = lazy(() => import("./components/sections/Projects"));
+const Skills = lazy(() => import("./components/sections/Skills/index"));
+const Journey = lazy(() => import("./components/sections/Journey"));
+const Contact = lazy(() => import("./components/sections/Contact"));
+const ConstellationField = lazy(() => import("./components/ui/ConstellationField"));
 const ArchivePage = lazy(() => import("./pages/ArchivePage.jsx"));
 
 function ArchivePageFallback() {
@@ -47,18 +49,30 @@ export default function App() {
 
   useEffect(() => subscribe(setRoute), []);
 
+  // Fresh loads of `/` always start at the Hero top (never mid-scroll), and
+  // manual scroll restoration prevents the browser from resurrecting an old
+  // offset when navigating back from /archive.
+  useEffect(() => {
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+    if (getRoute() === "/" && !getHash()) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, []);
+
   useEffect(() => {
     const previous = previousRoute.current;
     previousRoute.current = route;
 
     if (route === "/archive") {
-      window.scrollTo({ top: 0, behavior: "auto" });
+      window.scrollTo({ top: 0, behavior: "instant" });
       return;
     }
 
     const hash = getHash();
     if (!hash) {
-      if (previous !== route) window.scrollTo({ top: 0, behavior: "auto" });
+      if (previous !== route) window.scrollTo({ top: 0, behavior: "instant" });
       return;
     }
 
@@ -77,7 +91,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-bg-primary text-text-primary font-body">
       <CustomCursor />
-      <Navbar route={route} />
+      <Navbar />
 
       {route === "/archive" ? (
         <Suspense fallback={<ArchivePageFallback />}>
@@ -87,15 +101,27 @@ export default function App() {
         <>
           <Hero />
 
-          {/* ── Editorial Portfolio Flow with Unified Technical Background ── */}
+          {/* â”€â”€ Editorial Portfolio Flow with Unified Technical Background â”€â”€ */}
           <div id="content-flow" className="relative bg-[#050505] overflow-x-clip">
-            <ConstellationField />
+            <Suspense fallback={null}>
+              <ConstellationField />
+            </Suspense>
             <div className="relative z-10">
-              <About />
-              <Projects />
-              <Skills />
-              <Journey />
-              <Contact />
+              <Suspense fallback={null}>
+                <About />
+              </Suspense>
+              <Suspense fallback={null}>
+                <Projects />
+              </Suspense>
+              <Suspense fallback={null}>
+                <Skills />
+              </Suspense>
+              <Suspense fallback={null}>
+                <Journey />
+              </Suspense>
+              <Suspense fallback={null}>
+                <Contact />
+              </Suspense>
             </div>
           </div>
         </>

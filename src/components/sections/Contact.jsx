@@ -107,7 +107,7 @@ export default function Contact() {
     "w-full bg-bg-primary/80 border border-border-primary/80 rounded-lg px-3.5 py-3 font-body text-[13px] text-text-primary placeholder:text-text-muted transition-colors duration-300 focus:outline-none focus:border-accent/60 disabled:opacity-60";
 
   return (
-    <section id="contact" className="relative py-24 md:py-32 lg:py-36 overflow-hidden">
+    <section id="contact" className="relative scroll-mt-20 md:scroll-mt-24 py-24 md:py-32 lg:py-36 overflow-hidden">
       <div className="max-w-6xl mx-auto px-6 md:px-10 lg:px-12">
         {/* Header */}
         <ScrollReveal>

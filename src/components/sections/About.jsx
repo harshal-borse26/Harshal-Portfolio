@@ -182,7 +182,6 @@ const StatsDashboard = memo(function StatsDashboard({ inView }) {
 // ─────────────────────────────────────────────────────────────────────────────
 const TechBadge = memo(function TechBadge({ tech }) {
   const [hovered, setHovered] = useState(false);
-  const [imgError, setImgError] = useState(false);
 
   // Resolve icon content — simple-icons SVG inline
   const renderIcon = () => {
@@ -248,18 +247,53 @@ const TechBadge = memo(function TechBadge({ tech }) {
 // ─────────────────────────────────────────────────────────────────────────────
 // TECH ICON INLINE (zero remote fetch — uses simple-icons bundle)
 // ─────────────────────────────────────────────────────────────────────────────
-// We import simple-icons lazily via dynamic key lookup to keep the bundle clean.
-let _simpleIcons = null;
-async function loadSimpleIcons() {
-  if (!_simpleIcons) {
-    _simpleIcons = await import("simple-icons");
-  }
-  return _simpleIcons;
-}
+// Explicit named imports for ONLY the 22 icons in ICON_KEY_MAP below.
+// (A namespace import would pull all ~3,000 simple-icons into the bundle.)
+import {
+  siReact,
+  siNextdotjs,
+  siTypescript,
+  siTailwindcss,
+  siHtml5,
+  siCss,
+  siFirebase,
+  siNodedotjs,
+  siExpress,
+  siMongodb,
+  siPostgresql,
+  siRedis,
+  siDocker,
+  siPostman,
+  siVercel,
+  siPython,
+  siJavascript,
+  siGit,
+  siGithub,
+  siC,
+} from "simple-icons";
 
-// Synchronous version — since simple-icons is already in the bundle,
-// we access it directly without async loading.
-import * as simpleIconsSync from "simple-icons";
+const simpleIconsSync = {
+  siReact,
+  siNextdotjs,
+  siTypescript,
+  siTailwindcss,
+  siHtml5,
+  siCss,
+  siFirebase,
+  siNodedotjs,
+  siExpress,
+  siMongodb,
+  siPostgresql,
+  siRedis,
+  siDocker,
+  siPostman,
+  siVercel,
+  siPython,
+  siJavascript,
+  siGit,
+  siGithub,
+  siC,
+};
 
 const ICON_KEY_MAP = {
   react:      "siReact",
@@ -267,7 +301,7 @@ const ICON_KEY_MAP = {
   typescript: "siTypescript",
   tailwind:   "siTailwindcss",
   html5:      "siHtml5",
-  css3:       "siCss3",
+  css3:       "siCss",
   firebase:   "siFirebase",
   nodejs:     "siNodedotjs",
   express:    "siExpress",
@@ -278,10 +312,11 @@ const ICON_KEY_MAP = {
   postman:    "siPostman",
   vercel:     "siVercel",
   python:     "siPython",
-  java:       "siJava",
+  // No siJava / siVisualstudiocode exports exist in simple-icons — those
+  // keys intentionally fall through to the text-initial fallback below,
+  // exactly as they did with the old namespace lookup.
   javascript: "siJavascript",
   git:        "siGit",
-  vscode:     "siVisualstudiocode",
   github:     "siGithub",
   c:          "siC",
 };
@@ -366,7 +401,17 @@ const TechStack = memo(function TechStack() {
 const TerminalConsole = memo(function TerminalConsole({ inView, reducedMotion }) {
   const [sessionIndex,   setSessionIndex]   = useState(0);
   const [typedCommand,   setTypedCommand]   = useState("");
-  const [consoleHistory, setConsoleHistory] = useState([]);
+  // prefers-reduced-motion: initialize with the full static session so no
+  // synchronous setState-in-effect is needed to show all content immediately.
+  const [consoleHistory, setConsoleHistory] = useState(() => {
+    if (!reducedMotion) return [];
+    const allLines = [];
+    TERMINAL_SESSION.forEach((s) => {
+      allLines.push({ type: "input", text: `${PROMPT} ${s.cmd}` });
+      s.output.forEach((o) => allLines.push({ type: "output", text: o }));
+    });
+    return allLines;
+  });
 
   // BUG 3/4: use refs to safely cancel timers and guard stale closures
   const timerRef     = useRef(null);
@@ -385,19 +430,9 @@ const TerminalConsole = memo(function TerminalConsole({ inView, reducedMotion })
     }
   }, [consoleHistory.length]);
 
-  // prefers-reduced-motion: show all content immediately, no typing
+  // prefers-reduced-motion: static content initialized above — no typing
   useEffect(() => {
     if (!inView || reducedMotion) {
-      if (reducedMotion) {
-        // Show full session statically
-        const allLines = [];
-        TERMINAL_SESSION.forEach((s) => {
-          allLines.push({ type: "input", text: `${PROMPT} ${s.cmd}` });
-          s.output.forEach((o) => allLines.push({ type: "output", text: o }));
-        });
-        setConsoleHistory(allLines);
-        setTypedCommand("");
-      }
       return;
     }
 

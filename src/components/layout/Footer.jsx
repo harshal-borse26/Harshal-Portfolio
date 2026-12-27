@@ -1,5 +1,6 @@
 import { FiGithub, FiLinkedin, FiMail, FiInstagram, FiCode, FiArrowUp } from "react-icons/fi";
 import { motion } from "framer-motion";
+import { navigate, preloadArchivePage } from "../../lib/router";
 
 const socialLinks = [
   { href: "mailto:borseh47@gmail.com", icon: FiMail, label: "Email" },
@@ -21,6 +22,17 @@ export default function Footer() {
           <p className="text-text-muted text-xs font-body uppercase tracking-[0.2em] text-center md:text-left">
             © {new Date().getFullYear()} Harshal Borse
           </p>
+
+          {/* Quiet secondary entry point to the photo archive */}
+          <button
+            type="button"
+            onClick={() => navigate("/archive")}
+            onMouseEnter={() => preloadArchivePage()}
+            onFocus={() => preloadArchivePage()}
+            className="font-jetbrains text-[10px] uppercase tracking-[0.28em] text-text-muted transition-colors duration-300 hover:text-accent touch-manipulation"
+          >
+            Archive ↗
+          </button>
 
           {/* Social icons row */}
           <div className="flex items-center gap-4 md:gap-5">

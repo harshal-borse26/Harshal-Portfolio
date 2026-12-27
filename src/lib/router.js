@@ -44,17 +44,37 @@ export function navigate(to, { replace = false } = {}) {
   emit();
 }
 
+const NAV_OFFSET = 84;
+
+function findSectionElement(sectionId) {
+  const targetId = sectionId.toLowerCase();
+  return (
+    document.getElementById(targetId) ||
+    (targetId === "skills" ? document.getElementById("tech") : null) ||
+    (targetId === "tech" ? document.getElementById("skills") : null)
+  );
+}
+
 export function scrollToSection(sectionId, behavior = "smooth") {
   if (!sectionId || sectionId === "home") {
     window.scrollTo({ top: 0, behavior });
     return;
   }
-  const targetId = sectionId.toLowerCase();
-  const el =
-    document.getElementById(targetId) ||
-    (targetId === "skills" ? document.getElementById("tech") : null) ||
-    (targetId === "tech" ? document.getElementById("skills") : null);
-  el?.scrollIntoView({ behavior, block: "start" });
+
+  // Below-fold sections are lazy-loaded, so the target may not exist yet on
+  // the first frames after navigation. Poll briefly until it mounts, then
+  // scroll with an explicit navbar offset so the eyebrow is never clipped.
+  const deadline = performance.now() + 3000;
+  const attempt = () => {
+    const el = findSectionElement(sectionId);
+    if (!el) {
+      if (performance.now() < deadline) requestAnimationFrame(attempt);
+      return;
+    }
+    const top = el.getBoundingClientRect().top + window.scrollY - NAV_OFFSET;
+    window.scrollTo({ top: Math.max(0, top), behavior });
+  };
+  attempt();
 }
 
 /**

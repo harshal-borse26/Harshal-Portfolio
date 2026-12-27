@@ -15,10 +15,16 @@ export default function CustomCursor() {
     const ring = ringRef.current;
     let mouseX = 0, mouseY = 0;
     let ringX = 0, ringY = 0;
+    let visible = false;
 
     const handleMouseMove = (e) => {
       mouseX = e.clientX;
       mouseY = e.clientY;
+      if (!visible) {
+        visible = true;
+        dot.style.opacity = "1";
+        ring.style.opacity = "1";
+      }
       dot.style.left = `${mouseX}px`;
       dot.style.top = `${mouseY}px`;
     };
@@ -58,11 +64,11 @@ export default function CustomCursor() {
     <>
       <div
         ref={dotRef}
-        className="cursor-dot fixed w-2 h-2 bg-accent rounded-full pointer-events-none z-[9999] transform -translate-x-1/2 -translate-y-1/2"
+        className="cursor-dot fixed w-2 h-2 bg-accent rounded-full pointer-events-none z-[9999] transform -translate-x-1/2 -translate-y-1/2 opacity-0"
       />
       <div
         ref={ringRef}
-        className="cursor-ring fixed w-6 h-6 border border-white/30 rounded-full pointer-events-none z-[9998] transform -translate-x-1/2 -translate-y-1/2 transition-[width,height,border-color] duration-200"
+        className="cursor-ring fixed w-6 h-6 border border-white/30 rounded-full pointer-events-none z-[9998] transform -translate-x-1/2 -translate-y-1/2 opacity-0 transition-[width,height,border-color] duration-200"
       />
     </>
   );
