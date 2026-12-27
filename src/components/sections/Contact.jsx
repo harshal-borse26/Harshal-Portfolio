@@ -10,18 +10,21 @@ const contactItems = [
     value: "borseh47@gmail.com",
     href: "mailto:borseh47@gmail.com",
     icon: FiMail,
+    track: "email",
   },
   {
     label: "LinkedIn",
     value: "linkedin.com/in/harshal-borse-profile",
     href: "https://www.linkedin.com/in/harshal-borse-profile/",
     icon: FiLinkedin,
+    track: "linkedin",
   },
   {
     label: "GitHub",
     value: "github.com/harshal-borse26",
     href: "https://github.com/harshal-borse26",
     icon: FiGithub,
+    track: "github",
   },
   {
     label: "Resume",
@@ -29,6 +32,7 @@ const contactItems = [
     href: "/assets/resume.pdf",
     icon: FiDownload,
     download: true,
+    track: "resume_pdf",
   },
 ];
 
@@ -144,6 +148,8 @@ export default function Contact() {
                 <motion.div key={item.label} variants={cardVariants} className="min-w-0">
                   <motion.a
                     href={item.href}
+                    data-track={item.track}
+                    data-track-label={item.label}
                     download={item.download || undefined}
                     target={item.download ? undefined : "_blank"}
                     rel="noopener noreferrer"
