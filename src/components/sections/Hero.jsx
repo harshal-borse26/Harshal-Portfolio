@@ -1,23 +1,19 @@
-import { useState, useEffect } from "react";
-import { motion, useAnimation } from "framer-motion";
+import { motion } from "framer-motion";
 import HeroRacingBackground from "./HeroRacingBackground";
 import ScrollIndicator from "../ui/ScrollIndicator";
 
 // ─── Per-character typewrite animation ────────────────────────────────────────
-function TypewriteText({ text, delay, className }) {
-  const [started, setStarted] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setStarted(true), delay * 1000);
-    return () => clearTimeout(timer);
-  }, [delay]);
+// Starts immediately with opacity: 1 (transform-only stagger) so the LCP
+// heading is paintable on the first frame — no timer-gated opacity: 0 state.
+function TypewriteText({ text, className }) {
   const characters = text.split("");
   return (
-    <motion.span className={className} initial="hidden" animate={started ? "visible" : "hidden"}>
+    <motion.span className={className} initial="hidden" animate="visible">
       {characters.map((char, i) => (
         <motion.span
           key={i}
           variants={{
-            hidden:  { opacity: 0, y: 30 },
+            hidden:  { opacity: 1, y: 30 },
             visible: { opacity: 1, y: 0 },
           }}
           transition={{ duration: 0.5, delay: i * 0.05 }}
@@ -30,17 +26,12 @@ function TypewriteText({ text, delay, className }) {
 }
 
 // ─── Mobile-only name animation (faster, simpler) ─────────────────────────────
-function MobileTypewriteText({ text, delay, className }) {
-  const [started, setStarted] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setStarted(true), delay * 1000);
-    return () => clearTimeout(timer);
-  }, [delay]);
+function MobileTypewriteText({ text, className }) {
   return (
     <motion.span
       className={className}
-      initial={{ opacity: 0, y: 20 }}
-      animate={started ? { opacity: 1, y: 0 } : {}}
+      initial={{ opacity: 1, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
     >
       {text}
@@ -50,21 +41,12 @@ function MobileTypewriteText({ text, delay, className }) {
 
 // ─── Hero ────────────────────────────────────────────────────────────────────
 export default function Hero() {
-  const [showContent, setShowContent] = useState(false);
-
-  useEffect(() => {
-    setShowContent(true);
-  }, []);
-
   const scrollToSection = (id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
     <section id="home" className="relative min-h-screen flex items-center overflow-hidden">
-
-      {/* ── Layer 0: Grain texture ── */}
-      <div className="absolute inset-0 bg-[url('/assets/noise.jpg')] opacity-[0.035] pointer-events-none" style={{ zIndex: 0 }} />
 
       {/* ── Layer 1: Racing background (canvas) ── */}
       <HeroRacingBackground />
@@ -98,28 +80,28 @@ export default function Hero() {
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.8, duration: 0.6 }}
+            transition={{ delay: 0, duration: 0.5, ease: "easeOut" }}
             className="text-sm uppercase tracking-[0.3em] text-text-muted font-nav"
           >
             MERN Stack &amp; Cloud Engineer
           </motion.p>
 
           <div className="text-9xl font-heading font-bold leading-[0.85] tracking-tight">
-            <TypewriteText text="HARSHAL" delay={1.2} className="text-text-primary block" />
-            <TypewriteText text="BORSE"   delay={1.2} className="text-text-primary block" />
+            <TypewriteText text="HARSHAL" className="text-text-primary block" />
+            <TypewriteText text="BORSE"   className="text-text-primary block" />
           </div>
 
           <motion.div
             initial={{ width: 0 }}
             animate={{ width: 80 }}
-            transition={{ delay: 2.0, duration: 0.6 }}
+            transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
             className="h-0.5 bg-accent"
           />
 
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 2.3, duration: 0.6 }}
+            transition={{ delay: 0.15, duration: 0.5, ease: "easeOut" }}
             className="text-lg text-text-secondary leading-relaxed"
             style={{ maxWidth: 480 }}
           >
@@ -129,7 +111,7 @@ export default function Hero() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 2.8, duration: 0.6 }}
+            transition={{ delay: 0.2, duration: 0.5, ease: "easeOut" }}
             className="flex items-center gap-5"
           >
             <motion.button
@@ -170,7 +152,7 @@ export default function Hero() {
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4, duration: 0.5 }}
+          transition={{ delay: 0, duration: 0.5, ease: "easeOut" }}
           className="inline-flex items-center gap-2 px-4 py-1.5 mb-8 border border-border-primary rounded-full bg-white/[0.02]"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
@@ -183,12 +165,10 @@ export default function Hero() {
         <div className="mb-6">
           <MobileTypewriteText
             text="HARSHAL"
-            delay={0.6}
             className="block text-[clamp(3rem,14vw,5rem)] font-heading font-bold leading-[0.9] tracking-tight text-text-primary"
           />
           <MobileTypewriteText
             text="BORSE"
-            delay={0.9}
             className="block text-[clamp(3rem,14vw,5rem)] font-heading font-bold leading-[0.9] tracking-tight text-text-primary"
           />
         </div>
@@ -197,7 +177,7 @@ export default function Hero() {
         <motion.div
           initial={{ width: 0 }}
           animate={{ width: 48 }}
-          transition={{ delay: 1.3, duration: 0.5 }}
+          transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
           className="h-0.5 bg-accent mx-auto mb-6"
         />
 
@@ -205,7 +185,7 @@ export default function Hero() {
         <motion.p
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.5, duration: 0.5 }}
+          transition={{ delay: 0.15, duration: 0.5, ease: "easeOut" }}
           className="text-[15px] text-text-secondary max-w-xs md:max-w-sm leading-relaxed mb-10 mx-auto"
         >
           Designing scalable web applications and cloud‑native solutions with robust architecture.
@@ -215,7 +195,7 @@ export default function Hero() {
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.8, duration: 0.5 }}
+          transition={{ delay: 0.2, duration: 0.5, ease: "easeOut" }}
           className="flex flex-col gap-3 w-full max-w-[300px] mx-auto"
         >
           <button
@@ -236,7 +216,7 @@ export default function Hero() {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 2.1, duration: 0.5 }}
+          transition={{ delay: 0.2, duration: 0.5, ease: "easeOut" }}
           className="mt-12 flex flex-wrap justify-center gap-2 max-w-sm mx-auto"
         >
           {["React", "Node.js", "MongoDB", "AWS", "Docker"].map((tech) => (

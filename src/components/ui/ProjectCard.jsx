@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect, useCallback, memo } from "react";
 import { motion, useTransform, useMotionValue, useReducedMotion } from "framer-motion";
-import { FiGithub, FiExternalLink, FiCheck, FiLayers, FiArrowUpRight } from "react-icons/fi";
+import { FiGithub, FiCheck, FiLayers, FiArrowUpRight } from "react-icons/fi";
 
 const DOMAIN_MAP = {
   bookstore: "Full-Stack MERN",
@@ -53,7 +53,6 @@ const ProjectCard = memo(function ProjectCard({
   const shouldReduceMotion = useReducedMotion();
   const [imgLoaded, setImgLoaded] = useState(false);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [isHovered, setIsHovered] = useState(false);
 
   // Fallback MotionValue for hook safety
   const fallbackProgress = useMotionValue(0);
@@ -135,8 +134,6 @@ const ProjectCard = memo(function ProjectCard({
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: index * 0.08 }}
       onMouseMove={handleMouseMove}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
       className={`group relative w-full rounded-2xl md:rounded-3xl border transition-all duration-300 bg-bg-primary overflow-hidden ${
         isFeatured
           ? "border-white/[0.15] shadow-[0_20px_50px_rgba(0,0,0,0.65)] hover:border-accent/60"
@@ -323,6 +320,8 @@ const ProjectCard = memo(function ProjectCard({
               <img
                 src={project.image}
                 alt={project.title}
+                loading="lazy"
+                decoding="async"
                 onLoad={() => setImgLoaded(true)}
                 className={`w-full h-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/browser:scale-[1.025] ${
                   imgLoaded ? "opacity-100" : "opacity-0"

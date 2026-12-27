@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiMenu, FiX, FiArrowUpRight } from "react-icons/fi";
+import { navigateToSection } from "../../lib/router";
 
-const links = ["Home", "About", "Projects", "Skills", "Journey", "Archive", "Contact"];
+const links = ["Home", "About", "Projects", "Skills", "Journey", "Contact"];
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -27,21 +28,18 @@ export default function Navbar() {
   }, [mobileOpen]);
 
   const handleClick = (id) => {
+    const wasMobileOpen = mobileOpen;
     setMobileOpen(false);
-    setTimeout(() => {
-      const targetId = id.toLowerCase();
-      const el =
-        document.getElementById(targetId) ||
-        (targetId === "skills" ? document.getElementById("tech") : null) ||
-        (targetId === "tech" ? document.getElementById("skills") : null);
-      el?.scrollIntoView({ behavior: "smooth" });
-    }, mobileOpen ? 300 : 0);
+
+    const go = () => navigateToSection(id);
+    if (wasMobileOpen) setTimeout(go, 300);
+    else go();
   };
 
   return (
     <>
       <motion.nav
-        initial={{ y: -100 }}
+        initial={{ y: 0 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.6, ease: "easeOut" }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
@@ -53,8 +51,9 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-5 md:px-8 lg:px-10 py-4 flex items-center justify-between">
           {/* Logo */}
           <button
-            onClick={() => handleClick("home")}
+            onClick={() => handleClick("Home")}
             className="group flex items-center gap-1 z-10"
+            aria-label="Harshal Borse — home"
           >
             <span className="text-xl md:text-2xl font-extrabold tracking-tight text-white group-hover:text-accent transition-colors duration-300">
               HARSHAL
