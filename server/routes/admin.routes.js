@@ -285,17 +285,23 @@ function distinctSessionsFacet(match) {
 }
 
 function breakdownFacet(field) {
+  // Count UNIQUE SESSIONS per bucket (dedupe by sessionId first), so panel
+  // totals align with Unique Visitors / sessions instead of raw event rows.
   return [
     { $match: { [field]: { $nin: ["", null] } } },
-    { $group: { _id: `$${field}`, count: { $sum: 1 } } },
+    { $group: { _id: { value: `$${field}`, session: "$sessionId" } } },
+    { $group: { _id: "$_id.value", count: { $sum: 1 } } },
     { $sort: { count: -1 } },
     { $limit: 8 },
     { $project: { _id: 0, value: "$_id", count: 1 } },
   ];
 }
 
-function facetCount(results, index) {
-  return results?.[index]?.[0]?.count || 0;
+// A $count/$group facet resolves to a single-element array: [{ count: N }].
+// (Previously this double-indexed — results[index][0] on an already-indexed
+// facet array — silently returning 0 for every $count-based summary field.)
+function facetCount(facetArray) {
+  return facetArray?.[0]?.count || 0;
 }
 
 router.get("/analytics", requireAdmin, async (req, res) => {
@@ -322,12 +328,19 @@ router.get("/analytics", requireAdmin, async (req, res) => {
         $facet: {
           uniqueVisitors: [{ $group: { _id: "$visitorHash" } }, { $count: "count" }],
           pageviews: [{ $match: { type: "pageview" } }, { $count: "count" }],
+          // Per-session MAX first (multiple session_end flushes per session
+          // from tab switches must not skew averages), then average across
+          // sessions with a positive duration.
           avgDuration: [
             { $match: { durationMs: { $exists: true, $ne: null } } },
-            { $group: { _id: null, avg: { $avg: "$durationMs" } } },
+            { $group: { _id: "$sessionId", maxDurationMs: { $max: "$durationMs" } } },
+            { $match: { maxDurationMs: { $gt: 0 } } },
+            { $group: { _id: null, avg: { $avg: "$maxDurationMs" } } },
           ],
           avgScroll: [
             { $match: { maxScrollPct: { $exists: true, $ne: null } } },
+            { $group: { _id: "$sessionId", maxScrollPct: { $max: "$maxScrollPct" } } },
+            { $match: { maxScrollPct: { $ne: null } } },
             { $group: { _id: null, avg: { $avg: "$maxScrollPct" } } },
           ],
           engagedSessions: distinctSessionsFacet({
@@ -433,9 +446,9 @@ router.get("/analytics", requireAdmin, async (req, res) => {
     ]);
 
     const facets = (facetResults && facetResults[0]) || {};
-    const uniqueVisitors = facetCount(facets.uniqueVisitors, 0);
-    const pageviews = facetCount(facets.pageviews, 0);
-    const totalSessions = facetCount(facets.funnelVisit, 0);
+    const uniqueVisitors = facetCount(facets.uniqueVisitors);
+    const pageviews = facetCount(facets.pageviews);
+    const totalSessions = facetCount(facets.funnelVisit);
 
     const prevResults = await AnalyticsEvent.aggregate([
       { $match: inPrev },
@@ -447,8 +460,8 @@ router.get("/analytics", requireAdmin, async (req, res) => {
       },
     ]);
     const prevFacets = (prevResults && prevResults[0]) || {};
-    const prevVisitors = facetCount(prevFacets.visitors, 0);
-    const prevPageviews = facetCount(prevFacets.pageviews, 0);
+    const prevVisitors = facetCount(prevFacets.visitors);
+    const prevPageviews = facetCount(prevFacets.pageviews);
     const deltaPct = (cur, prev) =>
       prev > 0 ? Math.round(((cur - prev) / prev) * 1000) / 10 : null;
 
@@ -486,9 +499,9 @@ router.get("/analytics", requireAdmin, async (req, res) => {
 
     const funnel = [
       { label: "Visit", value: totalSessions },
-      { label: "Projects Viewed", value: facetCount(facets.funnelProjects, 0) },
-      { label: "Key Interaction", value: facetCount(facets.funnelInteraction, 0) },
-      { label: "Contact Reached", value: facetCount(facets.funnelContact, 0) },
+      { label: "Projects Viewed", value: facetCount(facets.funnelProjects) },
+      { label: "Key Interaction", value: facetCount(facets.funnelInteraction) },
+      { label: "Contact Reached", value: facetCount(facets.funnelContact) },
       { label: "Message Submitted", value: messagesCount },
     ];
 
@@ -518,7 +531,7 @@ router.get("/analytics", requireAdmin, async (req, res) => {
         pageviews,
         avgDurationSec: Math.round((avgDurationMs / 1000) * 10) / 10,
         avgScrollPct: Math.round(avgScrollValue * 10) / 10,
-        engagedSessions: facetCount(facets.engagedSessions, 0),
+        engagedSessions: facetCount(facets.engagedSessions),
         messagesCount,
         conversionRate:
           uniqueVisitors > 0

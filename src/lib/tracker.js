@@ -1,6 +1,14 @@
 import { subscribe } from "./router.js";
 
-const SECTIONS = ["hero", "about", "projects", "skills", "journey", "contact"];
+// DOM section id -> analytics section name. Hero's section id is "home".
+const SECTION_MAP = [
+  { domId: "home", section: "hero" },
+  { domId: "about", section: "about" },
+  { domId: "projects", section: "projects" },
+  { domId: "skills", section: "skills" },
+  { domId: "journey", section: "journey" },
+  { domId: "contact", section: "contact" },
+];
 const SESSION_KEY = "hb_session_id";
 
 let started = false;
@@ -105,6 +113,12 @@ function parseUtm() {
   };
 }
 
+function trackArchiveView() {
+  if (seenSections.has("archive")) return;
+  seenSections.add("archive");
+  push({ type: "section_view", section: "archive", path: "/archive" });
+}
+
 function trackPageview(withAttribution) {
   if (window.location.pathname.startsWith("/admin")) return;
   const event = { type: "pageview", path: normalizedPath() };
@@ -148,30 +162,48 @@ export function initTracker() {
 
     // Initial pageview carries UTM + external referrer attribution.
     trackPageview(true);
+    if (window.location.pathname.startsWith("/archive")) trackArchiveView();
 
     // SPA route transitions (e.g. / -> /archive).
     subscribe((route) => {
       const path = window.location.pathname;
       if (path.startsWith("/admin")) return;
       trackPageview(route === "/archive");
+      if (route === "/archive") trackArchiveView();
     });
 
-    // Section views — once per session per section.
+    // Section views — once per session per section. Threshold 0 with a
+    // shrunk root so tall sections (Projects) trigger reliably anywhere.
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
-          const id = entry.target.id;
-          if (seenSections.has(id)) continue;
-          seenSections.add(id);
-          push({ type: "section_view", section: id, path: normalizedPath() });
+          const section = entry.target.dataset.trackSection;
+          if (!section || seenSections.has(section)) continue;
+          seenSections.add(section);
+          push({ type: "section_view", section, path: normalizedPath() });
         }
       },
-      { threshold: 0.25, rootMargin: "0px 0px -10% 0px" }
+      { threshold: 0, rootMargin: "-15% 0px -15% 0px" }
     );
-    for (const id of SECTIONS) {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
+
+    // Sections are lazy-loaded, so (re)scan on DOM mutations to attach the
+    // observer to each section as soon as it mounts.
+    const observedEls = new Set();
+    const scanSections = () => {
+      for (const { domId, section } of SECTION_MAP) {
+        const el = document.getElementById(domId);
+        if (el && !observedEls.has(el)) {
+          observedEls.add(el);
+          el.dataset.trackSection = section;
+          observer.observe(el);
+        }
+      }
+    };
+    scanSections();
+    const mutationObserver = new MutationObserver(() => scanSections());
+    if (document.body) {
+      mutationObserver.observe(document.body, { childList: true, subtree: true });
     }
 
     // Delegated click tracking.
